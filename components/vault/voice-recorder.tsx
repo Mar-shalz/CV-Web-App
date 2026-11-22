@@ -38,7 +38,7 @@ export function VoiceRecorder({ onText, disabled, compact = false, polish, onMic
       const res = await fetch("/api/speech/transcribe", { method: "POST", body });
       const data = (await res.json()) as { ok: boolean; text?: string; spoken?: string; polished?: boolean; error?: string };
       if (!data.ok || !data.text) {
-        setState({ kind: "error", message: data.error ?? "We couldn't hear that clearly. Try again, or type your answer." });
+        setState({ kind: "error", message: data.error ?? "We didn't catch any words in that recording. Check the right microphone is picked, then try again, or type your answer." });
         return;
       }
       pending.current = null;
@@ -70,6 +70,7 @@ export function VoiceRecorder({ onText, disabled, compact = false, polish, onMic
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "";
+      // 16kbps opus keeps a whole mock interview inside the 1.5MB session budget; speech stays clear at this rate.
       const r = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 16_000 } : { audioBitsPerSecond: 16_000 });
       chunks.current = [];
       r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
@@ -91,7 +92,7 @@ export function VoiceRecorder({ onText, disabled, compact = false, polish, onMic
         raf.current = requestAnimationFrame(tick);
       };
       tick();
-      r.start(1000);
+      r.start();
       rec.current = r;
       let seconds = 0;
       setState({ kind: "recording", seconds });
@@ -113,16 +114,17 @@ export function VoiceRecorder({ onText, disabled, compact = false, polish, onMic
     if (state.kind === "recording") {
       return (
         <span className="inline-flex items-center gap-2" aria-live="polite">
-          <button type="button" onClick={() => rec.current?.stop()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-flag-600 px-3.5 text-sm font-semibold text-white shadow-raised transition-transform active:scale-95" aria-label="Stop recording">
-            <StopCircle size={20} variant="bulk" />
-            Stop
-          </button>
+          <span className="size-2.5 animate-pulse rounded-full bg-flag-600" aria-hidden="true" />
           <span className="flex h-6 w-16 items-center gap-[2px]" aria-hidden="true">
             {levels.slice(0, 10).map((l, i) => (
               <span key={i} className="w-full rounded-full bg-flag-600/70" style={{ height: `${Math.round(l * 100)}%` }} />
             ))}
           </span>
           <span className="text-sm font-semibold tabular-nums text-flag-700">{mmss(state.seconds)}</span>
+          <button type="button" onClick={() => rec.current?.stop()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-flag-600 px-3.5 text-sm font-semibold text-white shadow-raised transition-transform active:scale-95">
+            <StopCircle size={20} variant="bulk" />
+            Stop and send
+          </button>
         </span>
       );
     }
@@ -152,23 +154,27 @@ export function VoiceRecorder({ onText, disabled, compact = false, polish, onMic
 
   if (state.kind === "recording") {
     return (
-      <div className="flex items-center gap-4 rounded-2xl bg-flag-50 p-3 pr-4" aria-live="polite">
-        <button
-          type="button"
-          onClick={() => rec.current?.stop()}
-          className="grid size-14 shrink-0 place-items-center rounded-full bg-flag-600 text-white shadow-raised transition-transform active:scale-95"
-          aria-label="Stop recording"
-        >
-          <StopCircle size={30} variant="bulk" />
-        </button>
-        <div className="flex h-10 flex-1 items-center gap-[3px]" aria-hidden="true">
-          {levels.map((l, i) => (
-            <span key={i} className="w-full rounded-full bg-flag-600/70 transition-[height] duration-75" style={{ height: `${Math.round(l * 100)}%` }} />
-          ))}
+      <div className="space-y-1.5" aria-live="polite">
+        <div className="flex items-center gap-3 rounded-2xl bg-flag-50 p-2 pl-4">
+          <span className="size-2.5 shrink-0 animate-pulse rounded-full bg-flag-600" aria-hidden="true" />
+          <div className="flex h-10 min-w-0 flex-1 items-center gap-[3px]" aria-hidden="true">
+            {levels.map((l, i) => (
+              <span key={i} className="w-full rounded-full bg-flag-600/70 transition-[height] duration-75" style={{ height: `${Math.round(l * 100)}%` }} />
+            ))}
+          </div>
+          <span className="shrink-0 tabular-nums text-sm font-semibold text-flag-700">
+            {mmss(state.seconds)} <span className="font-normal text-flag-700/70">/ 2:00</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => rec.current?.stop()}
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-xl bg-flag-600 px-4 text-sm font-semibold text-white shadow-raised transition-transform active:scale-95"
+          >
+            <StopCircle size={22} variant="bulk" />
+            Stop and send
+          </button>
         </div>
-        <span className="tabular-nums text-sm font-semibold text-flag-700">
-          {mmss(state.seconds)} <span className="font-normal text-flag-700/70">/ 2:00</span>
-        </span>
+        <p className="px-1 text-xs text-ink-500">Recording. Tap Stop and send when you finish your answer.</p>
       </div>
     );
   }

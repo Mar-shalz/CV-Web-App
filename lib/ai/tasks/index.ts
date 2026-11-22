@@ -7,7 +7,7 @@ import { fitVerdict } from "./fit-verdict";
 import { tailorCv } from "./tailor-cv";
 import { buildPack, writeEmail } from "./build-pack";
 import { classifyOutcome, extractDebrief } from "./outcomes";
-import { shortlistQuestions, drillFeedback, interviewResearch, mockInterview } from "./shortlist";
+import { shortlistQuestions, drillFeedback, interviewResearch, mockInterview, mockReview } from "./shortlist";
 import { polishAchievement } from "./polish";
 import { cvTarget } from "./cv-target";
 import { cvSummary } from "./cv-summary";
@@ -37,6 +37,7 @@ export const TASKS = {
   drill_feedback: drillFeedback,
   interview_research: interviewResearch,
   mock_interview: mockInterview,
+  mock_review: mockReview,
   polish_achievement: polishAchievement,
   cv_target: cvTarget,
   cv_summary: cvSummary,

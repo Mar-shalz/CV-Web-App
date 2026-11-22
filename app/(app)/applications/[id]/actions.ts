@@ -143,7 +143,8 @@ export async function confirmFromMessage(applicationId: string, input: { to: str
   if (viewer.preview) return { ok: true, shortlist: opensShortlist(to) };
   const res = await changeStatus(viewer, applicationId, to, { source, evidence, verified: Boolean(evidence) });
   if ("error" in res) return { ok: false, error: res.error };
-  if (invite && (to === "interview" || to === "second_interview" || to === "assessment")) await saveInvite(viewer, applicationId, invite);
+  // Only what the message says: an unknown field must not wipe what they typed on the prep page.
+  if (invite && (to === "interview" || to === "second_interview" || to === "assessment")) await saveInvite(viewer, applicationId, Object.fromEntries(Object.entries(invite).filter(([, v]) => v !== null && v !== "unknown")));
   refresh(applicationId);
   return { ok: true, shortlist: opensShortlist(to) || to === "second_interview" };
 }

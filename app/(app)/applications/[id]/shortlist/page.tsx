@@ -11,7 +11,6 @@ import { PRICES } from "@/lib/config";
 import { formatNaira } from "@/lib/format";
 import { InviteCard } from "@/components/shortlist/invite-card";
 import { Logistics } from "@/components/shortlist/logistics";
-import { Drill } from "@/components/shortlist/drill";
 import { MockInterview } from "@/components/shortlist/mock-interview";
 import { WebQuestions } from "@/components/shortlist/web-questions";
 import { ButtonLink } from "@/components/ui/button";
@@ -52,7 +51,7 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
           </div>
           <div className="p-6">
             <ul className="space-y-2.5 text-[0.9375rem] text-ink-800">
-              {["A mock interview, one question at a time: the next question builds on your answer", "Likely questions, each linked to a line on the CV you sent", "Feedback that checks every answer against your CV", "A checklist for the day, by interview format"].map((t) => (
+              {["A mock interview, one question at a time: the next question builds on your answer", "Feedback on every answer at the end, checked against the CV you sent", "A checklist for the day, by interview format"].map((t) => (
                 <li key={t} className="flex gap-2.5">
                   <TickCircle size={20} variant="bulk" className="shrink-0 text-proof-600" />
                   {t}
@@ -100,11 +99,10 @@ export default async function ShortlistPage({ params }: { params: Promise<{ id: 
         <div className="min-w-0 space-y-6 xl:col-start-1 xl:row-span-2 xl:row-start-1">
           {/* One question at a time, building on each answer (founder round 26, D-189). */}
           <MockInterview applicationId={app.id} initial={view.mock} voice={voiceEnabled()} />
-          <Drill applicationId={app.id} initial={view.questions} attempts={view.attempts} voice={voiceEnabled()} />
           {!view.lines.length ? (
             <p className="mt-4 flex items-start gap-2 rounded-2xl bg-ink-50 p-4 text-sm text-ink-600">
               <DocumentText size={18} className="mt-0.5 shrink-0" />
-              {app.externalCv ? "You sent a CV made elsewhere, so we can't link questions to its lines. Use the questions from real interviews to practise." : "We couldn't find the CV for this application, so we can't link questions to it."}
+              {app.externalCv ? "You sent a CV made elsewhere, so the mock interview can't check your answers against its lines. Use the questions from real interviews to practise too." : "We couldn't find the CV for this application, so the mock interview can't check your answers against it."}
             </p>
           ) : null}
         </div>

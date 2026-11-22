@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
 import { saveInviteDetails } from "@/app/(app)/applications/[id]/shortlist/actions";
 import type { InviteDetails } from "@/lib/applications/outcome";
 import { Button } from "@/components/ui/button";
@@ -23,30 +22,47 @@ const field = "min-h-12 w-full rounded-2xl border border-ink-200 bg-white px-4 t
 
 /** The invite (screen 21): when, where, how. Filled from their message, editable by hand. */
 export function InviteCard({ applicationId, invite, days }: { applicationId: string; invite: InviteDetails; days: number | null }) {
-  const router = useRouter();
   const empty = !invite.date && !invite.time && !invite.placeOrLink;
   const [editing, setEditing] = useState(empty);
   const [form, setForm] = useState({ date: invite.date ?? "", time: invite.time ?? "", placeOrLink: invite.placeOrLink ?? "", format: invite.format });
   const [error, setError] = useState<string | null>(null);
   const [busy, start] = useTransition();
+  const [autoSaved, setAutoSaved] = useState(false);
+  const payload = () => ({ date: form.date || null, time: form.time || null, placeOrLink: form.placeOrLink.trim() || null, format: form.format });
+  const lastSaved = useRef(JSON.stringify(payload()));
 
   function save() {
     setError(null);
     start(async () => {
-      const res = await saveInviteDetails(applicationId, { date: form.date || null, time: form.time || null, placeOrLink: form.placeOrLink.trim() || null, format: form.format });
+      const res = await saveInviteDetails(applicationId, payload());
       if (!res.ok) return setError(res.error ?? "That didn't save. Try again in a moment.");
+      lastSaved.current = JSON.stringify(payload());
       setEditing(false);
-      router.refresh();
+      // The action's revalidatePath already sends the fresh page; a router.refresh() here fetched it twice.
+    });
+  }
+
+  // Leaving the form keeps what they typed, even without tapping Save (founder round 51).
+  function autosave(e: React.FocusEvent<HTMLElement>) {
+    if (busy || e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    const key = JSON.stringify(payload());
+    if (key === lastSaved.current) return;
+    lastSaved.current = key;
+    setAutoSaved(false);
+    void saveInviteDetails(applicationId, payload()).then((res) => {
+      if (res.ok) return setAutoSaved(true);
+      lastSaved.current = "";
+      setError(res.error ?? "That didn't save. Try again in a moment.");
     });
   }
 
   if (editing) {
     return (
-      <section aria-labelledby="invite-title" className="rounded-[var(--radius-card)] border border-ink-150 bg-white p-5 shadow-card">
+      <section aria-labelledby="invite-title" onBlur={autosave} className="rounded-[var(--radius-card)] border border-ink-150 bg-white p-5 shadow-card">
         <h2 id="invite-title" className="text-[0.9375rem] font-semibold text-ink-900">
           Your Invite
         </h2>
-        <p className="mt-1 text-[0.8125rem] text-ink-600">Add what you know. You can change it later.</p>
+        <p className="mt-1 text-[0.8125rem] text-ink-600">Add what you know. It saves as you go, and you can change it later.</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           <label className="block text-xs font-medium text-ink-600">
             Date
@@ -78,7 +94,7 @@ export function InviteCard({ applicationId, invite, days }: { applicationId: str
             {error}
           </p>
         ) : null}
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex items-center gap-2">
           <Button pending={busy} onClick={save} disabled={busy}>
             Save
           </Button>
@@ -86,6 +102,11 @@ export function InviteCard({ applicationId, invite, days }: { applicationId: str
             <Button variant="ghost" onClick={() => setEditing(false)}>
               Cancel
             </Button>
+          ) : null}
+          {autoSaved && !error ? (
+            <span role="status" className="text-[0.8125rem] text-proof-700">
+              Saved
+            </span>
           ) : null}
         </div>
       </section>

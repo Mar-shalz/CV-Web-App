@@ -4,8 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getViewer } from "@/lib/auth/viewer";
 import { getApplication } from "@/lib/applications/data";
-import { getShortlist, generateQuestions, drillAnswer, saveInvite, updateShortlist, shortlistAccess, findWebQuestions, type DrillAttempt, type WebQuestion } from "@/lib/shortlist/data";
-import type { ShortlistQuestion } from "@/lib/shortlist/questions";
+import { getShortlist, saveInvite, updateShortlist, shortlistAccess, findWebQuestions, type WebQuestion } from "@/lib/shortlist/data";
 import { allow, RATE_LIMITED_MESSAGE } from "@/lib/rate-limit";
 import { answerMock, endMock, newMock, type MockState } from "@/lib/shortlist/mock";
 
@@ -17,29 +16,6 @@ async function load(applicationId: string) {
   const access = await shortlistAccess(viewer, app.id);
   if (access === "locked" && !viewer.preview) return { error: "Shortlist mode needs a pass or an interview boost." } as const;
   return { viewer, app } as const;
-}
-
-export async function makeQuestions(applicationId: string): Promise<{ ok: true; questions: ShortlistQuestion[] } | { ok: false; error: string }> {
-  const ctx = await load(applicationId);
-  if ("error" in ctx) return { ok: false, error: ctx.error ?? "" };
-  if (!(await allow("shortlist"))) return { ok: false, error: RATE_LIMITED_MESSAGE };
-  const view = await getShortlist(ctx.viewer, ctx.app);
-  const questions = await generateQuestions(ctx.viewer, ctx.app, view);
-  revalidatePath(`/applications/${applicationId}/shortlist`);
-  return questions.length ? { ok: true, questions } : { ok: false, error: "We couldn't find lines in the CV you sent to build questions from." };
-}
-
-export async function submitDrill(applicationId: string, input: { questionId: string; answer: string; mode: "voice" | "text" }): Promise<{ ok: true; attempt: DrillAttempt } | { ok: false; error: string }> {
-  const ctx = await load(applicationId);
-  if ("error" in ctx) return { ok: false, error: ctx.error ?? "" };
-  const answer = input.answer.trim();
-  if (answer.length < 15) return { ok: false, error: "Give a fuller answer, the way you'd say it in the room." };
-  if (answer.length > 6000) return { ok: false, error: "That answer is very long. In the room, aim for about a minute." };
-  if (!(await allow("drill"))) return { ok: false, error: RATE_LIMITED_MESSAGE };
-  const view = await getShortlist(ctx.viewer, ctx.app);
-  const res = await drillAnswer(ctx.viewer, view, input.questionId, answer, input.mode === "voice" ? "voice" : "text");
-  if ("error" in res) return { ok: false, error: res.error };
-  return { ok: true, attempt: res };
 }
 
 const inviteSchema = z.object({
@@ -54,7 +30,7 @@ export async function saveInviteDetails(applicationId: string, input: unknown): 
   if ("error" in ctx) return { ok: false, error: ctx.error };
   const parsed = inviteSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Check the date and time." };
-  await saveInvite(ctx.viewer, ctx.app.id, parsed.data);
+  if (!(await saveInvite(ctx.viewer, ctx.app.id, parsed.data))) return { ok: false, error: "That didn't save. Check your connection and try again." };
   revalidatePath(`/applications/${applicationId}/shortlist`);
   return { ok: true };
 }
@@ -126,12 +102,14 @@ export async function answerMockInterview(applicationId: string, input: { answer
   return "error" in res ? { ok: false, error: res.error } : { ok: true, mock: res };
 }
 
-export async function endMockInterview(applicationId: string, state?: unknown): Promise<{ ok: true; mock: MockState } | { ok: false; error: string }> {
+export async function endMockInterview(applicationId: string, state?: unknown, last?: { answer: string; mode: "voice" | "text" }): Promise<{ ok: true; mock: MockState } | { ok: false; error: string }> {
   const ctx = await load(applicationId);
   if ("error" in ctx) return { ok: false, error: ctx.error ?? "" };
   if (!(await allow("drill"))) return { ok: false, error: RATE_LIMITED_MESSAGE };
   const view = await getShortlist(ctx.viewer, ctx.app);
   const own = view.mock ?? mockSchema.safeParse(state).data ?? null;
-  const res = await endMock(ctx.viewer, ctx.app, { ...view, mock: own });
+  // An answer typed but not sent yet still counts; too short or too long, it is left out.
+  const pending = last?.answer?.trim() ?? "";
+  const res = await endMock(ctx.viewer, ctx.app, { ...view, mock: own }, pending.length >= 15 && pending.length <= 3000 ? { answer: pending, mode: last?.mode === "voice" ? "voice" : "text" } : null);
   return "error" in res ? { ok: false, error: res.error } : { ok: true, mock: res };
 }

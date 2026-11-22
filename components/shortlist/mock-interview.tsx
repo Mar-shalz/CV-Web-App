@@ -38,8 +38,8 @@ const MATCH = {
 /**
  * The mock interview (founder rounds 26 and 34, D-189, D-204): one question at a time,
  * like the real interview, answered out loud. The next question often follows up on what
- * was just said. Like a real panel, no feedback during it: at the end, an analysis of
- * every answer (how it would land, what worked, how to make it stronger), what to practise
+ * was just said. Like a real panel, no feedback during it: at the end, every answer is
+ * reviewed together (founder round 51) with an analysis of each (how it would land, what worked, how to make it stronger), what to practise
  * and a word of encouragement. Typing is offered only when the phone can't record (no
  * microphone, or it's blocked), so nobody is locked out.
  */
@@ -100,9 +100,10 @@ export function MockInterview({ applicationId, initial, voice }: { applicationId
   function finish() {
     setError(null);
     startEnd(async () => {
-      const res = await endMockInterview(applicationId, mock);
+      const res = await endMockInterview(applicationId, mock, { answer, mode: typing ? "text" : "voice" });
       if (!res.ok) return setError(res.error);
       setMock(res.mock.turns.length ? res.mock : null);
+      setAnswer("");
     });
   }
 
@@ -253,10 +254,10 @@ export function MockInterview({ applicationId, initial, voice }: { applicationId
               {TIP[current.kind]}
             </p>
           </div>
-          {busy ? (
+          {busy || ending ? (
             <p aria-live="polite" className="flex items-center gap-2 rounded-2xl bg-ink-50 p-4 text-sm font-medium text-ink-700">
-              <span className="size-4 animate-spin rounded-full border-2 border-brand-600 border-r-transparent" aria-hidden="true" />
-              The interviewer is listening and choosing the next question…
+              <span className="size-4 shrink-0 animate-spin rounded-full border-2 border-brand-600 border-r-transparent" aria-hidden="true" />
+              {ending || mock.turns.length >= mock.total ? "Going through all your answers together. This can take up to a minute…" : "The interviewer is choosing the next question…"}
             </p>
           ) : (
             <div>
@@ -265,8 +266,18 @@ export function MockInterview({ applicationId, initial, voice }: { applicationId
                   <VoiceRecorder disabled={busy} onMicBlocked={() => setTyping(true)} onText={(t) => setAnswer((cur) => (cur ? `${cur} ${t}` : t))} />
                   {answer ? (
                     <div className="mt-4 rounded-2xl bg-ink-50 p-4 ring-1 ring-ink-100">
-                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-500">What we heard</p>
-                      <p className="mt-1 text-[0.9375rem] leading-6 text-ink-800">{answer}</p>
+                      <label htmlFor={`mock-${current.id}`} className="text-xs font-semibold uppercase tracking-[0.08em] text-ink-500">
+                        What we heard
+                      </label>
+                      <p className="text-xs leading-5 text-ink-500">If we got a word wrong, fix it here before you send.</p>
+                      <textarea
+                        id={`mock-${current.id}`}
+                        value={answer}
+                        onChange={(e) => setAnswer(e.target.value)}
+                        rows={5}
+                        maxLength={3000}
+                        className="mt-2 w-full resize-y rounded-2xl border border-ink-200 bg-white p-4 text-[0.9375rem] leading-6 text-ink-900 placeholder:text-ink-350 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
+                      />
                       <p className="mt-2 text-xs leading-5 text-ink-500">
                         Tap the microphone again to add more, or{" "}
                         <button type="button" onClick={() => setAnswer("")} className="font-semibold text-brand-700 hover:underline">

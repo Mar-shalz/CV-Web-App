@@ -79,20 +79,29 @@ export async function getShortlist(viewer: Viewer, app: ApplicationView): Promis
 }
 
 /** Invite details from a pasted message or typed by hand. One Shortlist session per application. */
-export async function saveInvite(viewer: Viewer, applicationId: string, invite: InviteDetails): Promise<void> {
-  if (viewer.preview) return;
+export async function saveInvite(viewer: Viewer, applicationId: string, invite: Partial<InviteDetails>): Promise<boolean> {
+  if (viewer.preview) return true;
   const supabase = await createClient();
-  const { data } = await supabase.from("shortlist_sessions").select("id, invite_details").eq("application_id", applicationId).eq("user_id", viewer.id).maybeSingle();
+  const { data, error: readError } = await supabase.from("shortlist_sessions").select("id, invite_details").eq("application_id", applicationId).eq("user_id", viewer.id).maybeSingle();
+  if (readError) return false;
   const merged = { ...EMPTY_INVITE, ...((data?.invite_details as object) ?? {}), ...invite };
-  if (data) await supabase.from("shortlist_sessions").update({ invite_details: merged }).eq("id", data.id).eq("user_id", viewer.id);
-  else await supabase.from("shortlist_sessions").insert({ application_id: applicationId, user_id: viewer.id, invite_details: merged });
-  await track("shortlist_opened", { days_until_interview: daysUntil(invite.date) ?? -1 }, viewer.id);
+  // A write that fails must say so: a silent failure looked like the invite "clearing" (founder round 51).
+  const { error } = data
+    ? await supabase.from("shortlist_sessions").update({ invite_details: merged }).eq("id", data.id).eq("user_id", viewer.id)
+    : await supabase.from("shortlist_sessions").insert({ application_id: applicationId, user_id: viewer.id, invite_details: merged });
+  if (error) {
+    console.error("invite_save_failed", error.code);
+    return false;
+  }
+  await track("shortlist_opened", { days_until_interview: daysUntil(merged.date) ?? -1 }, viewer.id);
+  return true;
 }
 
 export async function updateShortlist(viewer: Viewer, sessionId: string, patch: { invite_details?: object; questions?: ShortlistQuestion[]; drill_attempts?: DrillAttempt[]; web_questions?: WebQuestion[]; mock_interview?: MockState | null }): Promise<void> {
   if (viewer.preview) return;
   const supabase = await createClient();
-  await supabase.from("shortlist_sessions").update(patch).eq("id", sessionId).eq("user_id", viewer.id);
+  const { error } = await supabase.from("shortlist_sessions").update(patch).eq("id", sessionId).eq("user_id", viewer.id);
+  if (error) console.error("shortlist_update_failed", error.code);
 }
 
 /** Likely questions from the job snapshot and the CV sent, each linked to a line in that CV. */

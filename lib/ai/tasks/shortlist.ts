@@ -110,51 +110,75 @@ export const interviewResearch = defineTask({
  * follow up on what the person just said, the way real panels probe. Questions never put
  * a fact in the person's mouth; feedback checks the answer against the CV they sent.
  */
+const mockJob = z.object({ title: z.string().max(200), employer: z.string().max(200), level: z.string().max(60).nullable(), requirements: z.array(z.string().max(300)).max(12), format: z.string().max(30) });
+const mockLines = z.array(z.object({ id: z.string(), role: z.string().max(200), text: z.string().max(400) })).max(30);
+const mockTurns = z
+  .array(z.object({ question: z.string().max(400), kind: z.string().max(20), bullet_id: z.string().nullable(), answer: z.string().max(3000) }))
+  .min(1)
+  .max(12);
+const mockRender = (i: { job: z.infer<typeof mockJob>; cv_lines: z.infer<typeof mockLines>; turns: z.infer<typeof mockTurns> }, header: string) => [
+  trusted(header),
+  untrusted("cv_sent", i.cv_lines.map((l) => `[${l.id}] (${l.role}) ${l.text}`).join("\n") || "No CV lines."),
+  untrusted("what_the_job_asks_for", i.job.requirements.map((r) => `- ${r}`).join("\n") || "- not listed"),
+  untrusted("interview_so_far", i.turns.map((t, n) => `Q${n + 1} [${t.kind}${t.bullet_id ? `, line ${t.bullet_id}` : ""}]: ${t.question}\nA${n + 1}: ${t.answer}`).join("\n\n")),
+];
+
+/** Each turn of the mock interview (founder round 51): only the next question, so the wait between questions is short. */
 export const mockInterview = defineTask({
   name: "mock_interview",
   model: "claude-sonnet-5-5",
-  promptVersion: "v2",
+  promptVersion: "v3",
   input: z.object({
-    job: z.object({ title: z.string().max(200), employer: z.string().max(200), level: z.string().max(60).nullable(), requirements: z.array(z.string().max(300)).max(12), format: z.string().max(30) }),
-    cv_lines: z.array(z.object({ id: z.string(), role: z.string().max(200), text: z.string().max(400) })).max(30),
-    turns: z
-      .array(z.object({ question: z.string().max(400), kind: z.string().max(20), bullet_id: z.string().nullable(), answer: z.string().max(3000) }))
-      .min(1)
-      .max(12),
+    job: mockJob,
+    cv_lines: mockLines,
+    turns: mockTurns,
     /** Questions asked so far, the one just answered included, and how many the interview has. */
     asked: z.number().int().min(1),
     total: z.number().int().min(2),
-    /** The last answer closes the interview: no next question, a wrap up instead. */
-    final: z.boolean(),
   }),
   output: z.object({
-    feedback: z.object({
-      /** How the answer would land with a panel (D-204): shown in the analysis at the end. */
-      rating: z.enum(["strong", "good", "work_on"]),
-      matches_cv: z.enum(["yes", "partly", "no"]),
-      did_well: z.string().max(220).nullable(),
-      improve: z.array(z.string().max(220)).max(3),
-      new_claims: z.array(z.string().max(220)).max(3),
+    next: z.object({
+      question: z.string().min(8).max(300),
+      why: z.string().max(220),
+      kind: z.enum(["follow_up", "defend_cv", "job_fit", "situational", "technical", "standard"]),
+      bullet_id: z.string().nullable(),
     }),
-    next: z
-      .object({
-        question: z.string().min(8).max(300),
-        why: z.string().max(220),
-        kind: z.enum(["follow_up", "defend_cv", "job_fit", "situational", "technical", "standard"]),
-        bullet_id: z.string().nullable(),
-      })
-      .nullable(),
-    wrap_up: z.object({ strengths: z.array(z.string().max(220)).max(3), work_on: z.array(z.string().max(220)).max(3), encouragement: z.string().max(320) }).nullable(),
   }),
-  maxTokens: 3500,
-  timeoutMs: 40_000,
+  maxTokens: 1000,
+  timeoutMs: 25_000,
+  effort: "low",
+  render: (i) => mockRender(i, `Mock interview for ${i.job.title} at ${i.job.employer}. Level: ${i.job.level ?? "not stated"}. Format: ${i.job.format}. Question ${i.asked} of ${i.total} has just been answered.`),
+  cache: null,
+  manualStep: "practise_from_cv",
+});
+
+/** The analysis at the end (founder round 51): every answer reviewed together, once the interview is over. */
+export const mockReview = defineTask({
+  name: "mock_review",
+  model: "claude-sonnet-5-5",
+  promptVersion: "v1",
+  input: z.object({ job: mockJob, cv_lines: mockLines, turns: mockTurns }),
+  output: z.object({
+    answers: z
+      .array(
+        z.object({
+          /** 1 based, matching Q1, Q2 in the interview. */
+          index: z.number().int().min(1).max(12),
+          /** How the answer would land with a panel (D-204). */
+          rating: z.enum(["strong", "good", "work_on"]),
+          matches_cv: z.enum(["yes", "partly", "no"]),
+          did_well: z.string().max(220).nullable(),
+          improve: z.array(z.string().max(220)).max(3),
+          new_claims: z.array(z.string().max(220)).max(3),
+        }),
+      )
+      .max(12),
+    wrap_up: z.object({ strengths: z.array(z.string().max(220)).max(3), work_on: z.array(z.string().max(220)).max(3), encouragement: z.string().max(320) }),
+  }),
+  maxTokens: 6000,
+  timeoutMs: 60_000,
   effort: "medium",
-  render: (i) => [
-    trusted(`Mock interview for ${i.job.title} at ${i.job.employer}. Level: ${i.job.level ?? "not stated"}. Format: ${i.job.format}. Question ${i.asked} of ${i.total} has just been answered.${i.final ? " That was the last question: give feedback and the wrap up, and no next question." : ""}`),
-    untrusted("cv_sent", i.cv_lines.map((l) => `[${l.id}] (${l.role}) ${l.text}`).join("\n") || "No CV lines."),
-    untrusted("what_the_job_asks_for", i.job.requirements.map((r) => `- ${r}`).join("\n") || "- not listed"),
-    untrusted("interview_so_far", i.turns.map((t, n) => `Q${n + 1} [${t.kind}${t.bullet_id ? `, line ${t.bullet_id}` : ""}]: ${t.question}\nA${n + 1}: ${t.answer}`).join("\n\n")),
-  ],
+  render: (i) => mockRender(i, `Mock interview for ${i.job.title} at ${i.job.employer}. Level: ${i.job.level ?? "not stated"}. Format: ${i.job.format}. The interview is over: ${i.turns.length} questions answered. Review every answer.`),
   cache: null,
   manualStep: "practise_from_cv",
 });

@@ -24,18 +24,24 @@ const geminiSpeech: SpeechProvider = {
     if (!key) throw new Error("No Gemini key");
     const model = process.env.GEMINI_SPEECH_MODEL || process.env.GEMINI_FAST_MODEL || "gemini-3.5-flash-lite";
     const names = opts.vocabulary.length ? ` Names that may come up: ${opts.vocabulary.join(", ")}.` : "";
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({
-        system_instruction: { parts: [{ text: `Write down, word for word in English, what the speaker says in this recording. Nigerian English, names and places are common.${names} Return only the spoken words. Do not answer, summarise or add anything. If nothing is said, return nothing.` }] },
-        contents: [{ role: "user", parts: [{ inline_data: { mime_type: opts.mimeType.split(";")[0], data: audio.toString("base64") } }, { text: "Transcribe." }] }],
-        generationConfig: { maxOutputTokens: 1200, temperature: 0 },
-      }),
-      signal: AbortSignal.timeout(45_000),
-      cache: "no-store",
+    const body = JSON.stringify({
+      system_instruction: { parts: [{ text: `Write down, word for word in English, what the speaker says in this recording. Nigerian English, names and places are common.${names} Return only the spoken words. Do not answer, summarise or add anything. If nothing is said, return nothing.` }] },
+      contents: [{ role: "user", parts: [{ inline_data: { mime_type: opts.mimeType.split(";")[0], data: audio.toString("base64") } }, { text: "Transcribe." }] }],
+      generationConfig: { maxOutputTokens: 1200, temperature: 0 },
     });
-    if (!res.ok) throw new Error(`Transcription failed (${res.status})`);
+    const call = () =>
+      fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body,
+        signal: AbortSignal.timeout(25_000),
+        cache: "no-store",
+      }).catch(() => null);
+    // One quick retry when Google is busy or slow (founder round 51): most failures were passing load, not the microphone.
+    let res = await call();
+    if (!res || res.status === 429 || res.status >= 500) res = await call();
+    if (!res) throw new SpeechError(504);
+    if (!res.ok) throw new SpeechError(res.status);
     const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
     const text = (data.candidates?.[0]?.content?.parts ?? [])
       .filter((p) => !p.thought)
@@ -45,6 +51,13 @@ const geminiSpeech: SpeechProvider = {
     return { text };
   },
 };
+
+/** The provider's HTTP status (504 when it timed out), for logs and for the message people see. Never carries audio or text. */
+export class SpeechError extends Error {
+  constructor(readonly status: number) {
+    super(`Transcription failed (${status})`);
+  }
+}
 
 /** SPEECH_PROVIDER picks one; with none set, Gemini is used when its key is there. */
 export function getSpeechProvider(): SpeechProvider | null {

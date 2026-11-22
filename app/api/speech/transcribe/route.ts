@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getViewer } from "@/lib/auth/viewer";
-import { getSpeechProvider } from "@/lib/speech";
+import { getSpeechProvider, SpeechError } from "@/lib/speech";
 import { allow, RATE_LIMITED_MESSAGE } from "@/lib/rate-limit";
 import { getVault } from "@/lib/vault/data";
 import { isPreviewMode } from "@/lib/env";
@@ -49,8 +49,12 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ ok: true, text: tidy.text, spoken: text, polished: tidy.polished });
     }
     return NextResponse.json({ ok: true, text });
-  } catch {
-    return NextResponse.json({ ok: false, error: "We couldn't hear that clearly. Try again somewhere quieter, or type your answer." }, { status: 502 });
+  } catch (e) {
+    // Status code only: no audio, no words, no user details (founder round 51, item 5).
+    const status = e instanceof SpeechError ? e.status : 0;
+    console.error("speech_failed", status);
+    const busy = status === 429 || status >= 500 || status === 0;
+    return NextResponse.json({ ok: false, error: busy ? "Voice is busy right now. Your recording didn't go through, so try again in a moment, or type your answer." : "We couldn't write that down. Try recording again, or type your answer." }, { status: 502 });
   } finally {
     bytes = null;
   }
