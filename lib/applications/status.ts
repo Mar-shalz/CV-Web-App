@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { Viewer } from "@/lib/auth/viewer";
-import { canCorrect, canTransition, CLOSED, type ApplicationStatus } from "@/lib/rules/status-flow";
+import { canCorrect, canTransition, CLOSED, pastInterview, type ApplicationStatus } from "@/lib/rules/status-flow";
 import { nextCheckIn, type ScheduleKind } from "./schedule";
 import { track } from "@/lib/analytics/server";
 import { LIMITS } from "@/lib/config";
@@ -53,6 +53,7 @@ export async function unsend(viewer: Viewer, applicationId: string): Promise<{ o
   const from = app.status as ApplicationStatus;
   if (from === "draft" || from === "packed") return { ok: true };
   if (CLOSED.includes(from)) return { error: "This application is closed." };
+  if (pastInterview(from)) return { error: "After an interview invite, an application only moves forward." };
   const to: ApplicationStatus = app.pack_id ? "packed" : "draft";
   const row = { status: to, sent_at: null, next_check_in_at: null, status_verified: false, updated_at: new Date().toISOString() };
   let { error } = await supabase.from("applications").update({ ...row, sent_via: null }).eq("id", applicationId).eq("user_id", viewer.id);

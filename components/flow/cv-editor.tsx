@@ -113,7 +113,7 @@ export function CvEditor({ cvId: initialId, doc: initial, jobId, preview, dobTog
 
       {/* How are you applying? Asked up front, with "I've sent it" always in reach (founder, rounds 32 and 33). */}
       {jobId && send && nextHref ? (
-        <div className="rounded-[var(--radius-card)] border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-4 shadow-card lg:p-5">
+        <div className="rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 p-4 shadow-card lg:p-5">
           <SendPanel jobId={jobId} cvId={cvId} send={send} nextHref={nextHref} unaccepted={unaccepted} fileUrl={fileUrl} fileName={doc.fileBase} onDownload={() => download("pdf")} />
         </div>
       ) : null}
@@ -427,7 +427,7 @@ export function CvEditor({ cvId: initialId, doc: initial, jobId, preview, dobTog
 
           {/* The same question again after the CV, for people who read it first (round 33). */}
           {jobId && send && nextHref ? (
-            <div className="rounded-[var(--radius-card)] border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-4 shadow-card">
+            <div className="rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 p-4 shadow-card">
               <SendPanel jobId={jobId} cvId={cvId} send={send} nextHref={nextHref} unaccepted={unaccepted} fileUrl={fileUrl} fileName={doc.fileBase} onDownload={() => download("pdf")} />
             </div>
           ) : null}

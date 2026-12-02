@@ -86,6 +86,8 @@ export async function POST(request: NextRequest) {
         current_employer: recent?.organisation ?? null,
         school: school?.organisation ?? null,
         qualification: school?.title ?? null,
+        grade: school?.grade ?? null,
+        graduation_year: school?.end?.slice(0, 4) ?? null,
         cover_letter: letter,
       };
       const values: Value[] = kinds.flatMap(({ f, kind }) => (direct[kind] ? [{ key: f.key, value: String(direct[kind]).slice(0, 5000), kind, review: kind === "cover_letter" }] : []));

@@ -229,7 +229,7 @@ function Fact({ icon, label, value }: { icon: React.ReactNode; label: string; va
 function Banner({ tone, icon, title, body, href, cta }: { tone: "brand" | "proof" | "ink"; icon: React.ReactNode; title: string; body: string; href: string; cta: string }) {
   const tones = {
     brand: "brand-gradient text-white",
-    proof: "bg-gradient-to-br from-proof-600 to-proof-800 text-white",
+    proof: "bg-proof-600 text-white",
     ink: "bg-white text-ink-900 border border-ink-150",
   } as const;
   const sub = tone === "ink" ? "text-ink-600" : "text-white/85";

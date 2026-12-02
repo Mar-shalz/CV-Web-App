@@ -11,7 +11,7 @@ const STATE = {
   verified: { bg: "#e8f7ef", fg: "#0f7a4a", text: "Looks genuine on the checks we could run" },
   unverified: { bg: "#fff4e5", fg: "#a3570a", text: "Couldn't be confirmed. Be careful." },
   red_flags: { bg: "#fdecea", fg: "#b42318", text: "Warning signs in this job post" },
-  calm: { bg: "#eef3ff", fg: "#1e47d9", text: "No warning signs found" },
+  calm: { bg: "#eef2f8", fg: "#1a3458", text: "No warning signs found" },
   mostly: { bg: "#fff4e5", fg: "#a3570a", text: "Mostly checks out" },
 } as const;
 
@@ -25,9 +25,9 @@ export default async function OgImage({ params }: { params: Promise<{ slug: stri
   const passed = s?.checks.filter((c) => c.status === "pass").length ?? 0;
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: "linear-gradient(135deg, #0b1838 0%, #1e47d9 100%)", color: "#fff", fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 64, background: "linear-gradient(135deg, #09182a 0%, #1a3458 100%)", color: "#fff", fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}>
-          <div style={{ width: 52, height: 52, borderRadius: 14, background: "#fff", color: "#1e47d9", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 800 }}>{APP_NAME.charAt(0)}</div>
+          <div style={{ width: 52, height: 52, borderRadius: 14, background: "#fff", color: "#1a3458", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 30, fontWeight: 800 }}>{APP_NAME.charAt(0)}</div>
           <div style={{ display: "flex" }}>{`${APP_NAME} job check`}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>

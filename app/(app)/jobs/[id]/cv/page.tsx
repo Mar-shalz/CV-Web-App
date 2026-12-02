@@ -9,6 +9,7 @@ import { CvEditor } from "@/components/flow/cv-editor";
 import { GenerateCv } from "@/components/flow/generate-cv";
 import { RemakeCv } from "@/components/flow/remake-cv";
 import { getApplicationForJob } from "@/lib/applications/data";
+import { vaultChangedSince } from "@/lib/vault/data";
 
 // Writing a CV can take two writer passes plus the summary writer, with the most thinking (D-185, round 28).
 export const maxDuration = 300;
@@ -28,6 +29,7 @@ export default async function CvPage({ params }: { params: Promise<{ id: string 
   const dobToggle = profile.personal_fields.date_of_birth !== "never" && jobAsksDob;
   const app = cv ? await getApplicationForJob(viewer, job.id) : null;
   const sent = Boolean(app?.sentAt && app.status !== "draft" && app.status !== "packed");
+  const vaultEdited = cv && !sent && !cv.locked ? await vaultChangedSince(viewer, cv.createdAt, new Set(cv.doc.sections.flatMap((s) => (s.kind === "roles" ? s.roles.flatMap((r) => r.bullets.flatMap((x) => x.sourceItemIds)) : [])))) : false;
   const subtitle = `For ${job.parsed.title ?? "this job"}${job.parsed.employer_name ? ` at ${job.parsed.employer_name}` : ""}. Written only from your experience, in the ${PROFILE_LABELS[shown]} format.`;
 
   return (
@@ -36,7 +38,11 @@ export default async function CvPage({ params }: { params: Promise<{ id: string 
       {cv ? (
         <>
           {/* The format changed after this CV was made (D-198): offer it again in the new one. */}
-          {cv.doc.format !== job.destination.profile && !sent ? <RemakeCv jobId={job.id} from={PROFILE_LABELS[cv.doc.format] ?? "earlier"} to={PROFILE_LABELS[job.destination.profile]} /> : null}
+          {cv.doc.format !== job.destination.profile && !sent ? (
+            <RemakeCv jobId={job.id} from={PROFILE_LABELS[cv.doc.format] ?? "earlier"} to={PROFILE_LABELS[job.destination.profile]} />
+          ) : vaultEdited ? (
+            <RemakeCv jobId={job.id} edited />
+          ) : null}
           <CvEditor
             cvId={cv.id}
             doc={cv.doc}

@@ -72,7 +72,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
       <Link
         href="/matches"
         style={{ "--i": 2 } as CSSProperties}
-        className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-brand-200 bg-gradient-to-br from-brand-50 to-white p-4 shadow-card transition-colors hover:border-brand-400"
+        className="group flex items-center gap-3 rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 p-4 shadow-card transition-colors hover:border-brand-400"
       >
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white">
           <SearchStatus size={22} variant="bulk" />

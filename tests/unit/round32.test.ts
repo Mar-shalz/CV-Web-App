@@ -85,8 +85,9 @@ describe("the applications board (founder rounds 33 and 34, D-201, D-202)", asyn
   const col = (id: string) => COLUMNS.find((c) => c.id === id)!;
   const ids = (status: Parameters<typeof canDrop>[0]["status"]) => COLUMNS.filter((c) => canDrop({ status }, c)).map((c) => c.id);
   it("moves forward, back and across stages, never out of Not selected", () => {
-    expect(ids("interview")).toEqual(["not_sent", "sent", "assessment", "offer", "no_reply", "closed"]);
-    expect(ids("offer")).toContain("sent");
+    expect(ids("interview")).toEqual(["offer", "closed"]);
+    expect(ids("sent")).toEqual(["not_sent", "assessment", "interview", "offer", "no_reply", "closed"]);
+    expect(ids("offer")).toEqual(["closed"]);
     expect(ids("no_response")).toContain("interview");
     expect(ids("rejected")).toEqual([]);
     expect(ids("withdrawn")).toEqual([]);
@@ -98,7 +99,13 @@ describe("the applications board (founder rounds 33 and 34, D-201, D-202)", asyn
     expect(canDrop({ status: "packed" }, col("not_sent"))).toBe(false);
   });
   it("corrections are free except out of a closed application; the detail page keeps the flow", () => {
-    expect(canCorrect("offer", "sent")).toBe(true);
+    expect(canCorrect("offer", "sent")).toBe(false);
+    expect(canCorrect("interview", "assessment")).toBe(false);
+    expect(canCorrect("interview", "second_interview")).toBe(true);
+    expect(canCorrect("second_interview", "interview")).toBe(false);
+    expect(canCorrect("offer", "accepted")).toBe(true);
+    expect(canCorrect("interview", "withdrawn")).toBe(true);
+    expect(canCorrect("assessment", "sent")).toBe(true);
     expect(canCorrect("rejected", "interview")).toBe(false);
     expect(canCorrect("sent", "sent")).toBe(false);
     expect(canTransition("offer", "sent")).toBe(false);

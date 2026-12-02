@@ -36,3 +36,15 @@ export function daysUntil(date: string | null, now: Date = new Date()): number |
   if (Number.isNaN(target.getTime())) return null;
   return Math.round((target.getTime() - today.getTime()) / 86_400_000);
 }
+
+/**
+ * The care check-in after an interview (founder round 52): due 6 hours after the date and
+ * time the person set, Lagos time, and for a week after that. Needs both date and time.
+ */
+export function careDue(invite: { date: string | null; time: string | null }, now: Date = new Date()): boolean {
+  if (!invite.date || !invite.time || !/^\d{4}-\d{2}-\d{2}$/.test(invite.date) || !/^\d{2}:\d{2}$/.test(invite.time)) return false;
+  const at = new Date(`${invite.date}T${invite.time}:00+01:00`).getTime();
+  if (Number.isNaN(at)) return false;
+  const since = now.getTime() - at;
+  return since >= 6 * 3_600_000 && since < 7 * 86_400_000;
+}

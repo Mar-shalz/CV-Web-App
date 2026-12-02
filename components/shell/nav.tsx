@@ -255,7 +255,7 @@ export function TailorFab() {
     <div className="fixed bottom-12 right-8 z-30 hidden lg:block">
       <Link
         href="/jobs/new"
-        className="cta-sheen inline-flex min-h-14 min-w-[230px] items-center justify-center gap-2.5 rounded-full bg-gradient-to-br from-brand-500 to-brand-800 px-8 text-base font-semibold text-white shadow-[var(--shadow-cta)] transition-transform hover:-translate-y-0.5 active:scale-95"
+        className="cta-sheen inline-flex min-h-14 min-w-[230px] items-center justify-center gap-2.5 rounded-full bg-brand-500 px-8 text-base font-semibold text-white shadow-[var(--shadow-cta)] transition-transform hover:-translate-y-0.5 active:scale-95"
       >
         <Magicpen size={22} variant="bulk" />
         Tailor my CV
@@ -306,7 +306,7 @@ export function BottomNav() {
                   aria-current={active ? "page" : undefined}
                   className="-mt-6 flex min-h-16 flex-col items-center gap-1 px-1 text-xs font-semibold text-brand-700"
                 >
-                  <span className="grid size-[52px] place-items-center rounded-[18px] bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-[var(--shadow-cta)] ring-4 ring-white transition-transform active:scale-95">
+                  <span className="grid size-[52px] place-items-center rounded-[18px] bg-brand-500 text-white shadow-[var(--shadow-cta)] ring-4 ring-white transition-transform active:scale-95">
                     <Icon size={24} variant="bulk" />
                   </span>
                   {item.short}

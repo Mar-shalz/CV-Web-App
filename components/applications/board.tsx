@@ -33,7 +33,7 @@ const initials = (name: string) =>
     .map((w) => w[0]!.toUpperCase())
     .join("") || "?";
 
-type Asking = { card: BoardCard; kind: "send"; then: Drop } | { card: BoardCard; kind: "close" } | null;
+type Asking = { card: BoardCard; kind: "send"; then: Drop } | { card: BoardCard; kind: "close" } | { card: BoardCard; kind: "lock"; col: Column } | null;
 
 /**
  * My Applications as a board, on laptops and tablets (founder rounds 33 and 34, D-201,
@@ -71,8 +71,10 @@ export function ApplicationsBoard({ cards: initial, saved }: { cards: BoardCard[
     router.refresh();
   }
 
-  function move(c: BoardCard, col: Column) {
+  function move(c: BoardCard, col: Column, sure = false) {
     if (!canDrop(c, col) || !col.drop) return;
+    // Interview is one way (founder round 52): say so before it happens.
+    if (col.drop === "interview" && !sure) return setAsking({ card: c, kind: "lock", col });
     if (needsSend(c, col)) return setAsking({ card: c, kind: "send", then: col.drop });
     if (col.drop === "rejected") return setAsking({ card: c, kind: "close" });
     apply(c, col.drop);
@@ -203,7 +205,7 @@ export function ApplicationsBoard({ cards: initial, saved }: { cards: BoardCard[
     <div className="space-y-3">
       <div>
         <div className="w-fit max-w-full">
-          <p className="text-[0.8125rem] leading-5 text-ink-600">Drag a job to where it stands now, forward or back. Only Not selected is final. Moving one to Interview offers interview prep.</p>
+          <p className="text-[0.8125rem] leading-5 text-ink-600">Drag a job to where it stands now. Before Interview it can move forward or back. From Interview on, it only moves forward. Moving one to Interview offers interview prep.</p>
           {saved.length ? (
             <p className="mt-3 border-t border-ink-300 pt-3 text-[0.8125rem] text-ink-600">
               {saved.length} saved {saved.length === 1 ? "job isn't" : "jobs aren't"} on the board.{" "}
@@ -316,6 +318,19 @@ export function ApplicationsBoard({ cards: initial, saved }: { cards: BoardCard[
           const c = asking?.card;
           setAsking(null);
           if (c) apply(c, "rejected");
+        }}
+      />
+      <Confirm
+        open={asking?.kind === "lock"}
+        title="Move to Interview?"
+        body={asking ? `Once ${asking.card.title} is in Interview, it can only move forward: to Offer or Not selected. It can't go back to an earlier stage.` : ""}
+        no="Not yet"
+        yes="Yes, move it"
+        onClose={() => setAsking(null)}
+        onYes={() => {
+          const a = asking;
+          setAsking(null);
+          if (a?.kind === "lock") move(a.card, a.col, true);
         }}
       />
       <Confirm

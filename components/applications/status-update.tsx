@@ -59,7 +59,11 @@ export function StatusUpdate({ applicationId, next, current, employer }: { appli
     router.refresh();
   }
 
+  // Interview is one way (founder round 52).
+  const oneWay = (to: ApplicationStatus) => to !== "interview" || window.confirm("Once this job is in Interview, it can only move forward: to Offer or Not selected. It can't go back to an earlier stage. Move it?");
+
   function tap(to: ApplicationStatus) {
+    if (!oneWay(to)) return;
     setError(null);
     start(async () => after(await setStatus(applicationId, to), ACTION_LABELS[to], to));
   }
@@ -75,7 +79,7 @@ export function StatusUpdate({ applicationId, next, current, employer }: { appli
   }
 
   function confirm() {
-    if (suggestion?.kind !== "suggest") return;
+    if (suggestion?.kind !== "suggest" || !oneWay(suggestion.to)) return;
     setError(null);
     const to = suggestion.to;
     start(async () => after(await confirmFromMessage(applicationId, { to, evidence: suggestion.evidence, source: suggestion.source, invite: suggestion.invite }), ACTION_LABELS[to], to));
@@ -203,7 +207,7 @@ function SuggestionCard({ s, busy, onConfirm, onChoose }: { s: OutcomeSuggestion
   }
 
   return (
-    <div className="mt-4 animate-rise overflow-hidden rounded-2xl border border-brand-100 bg-gradient-to-b from-brand-50 to-white" role="status">
+    <div className="mt-4 animate-rise overflow-hidden rounded-2xl border border-brand-100 bg-brand-50" role="status">
       <div className="p-4">
         <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-700">
           <MessageText1 size={16} variant="bulk" />

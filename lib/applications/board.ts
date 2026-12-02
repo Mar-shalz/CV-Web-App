@@ -1,4 +1,4 @@
-import { CLOSED, type ApplicationStatus } from "@/lib/rules/status-flow";
+import { CLOSED, canCorrect, pastInterview, type ApplicationStatus } from "@/lib/rules/status-flow";
 
 // The applications board's columns and moves (founder rounds 33 and 34, D-201, D-202).
 // Pure, so it is unit tested: what a drag may do is decided here, never by the model.
@@ -32,12 +32,12 @@ export const COLUMNS: Column[] = [
 
 /**
  * Where a card may go (D-202): any other column, back or forward, skipping stages, except
- * out of Not selected. Back to "Not sent yet" only from a job that was sent.
+ * out of Not selected and never back from Interview or later (round 52). Back to "Not sent yet" only from a job that was sent.
  */
 export function canDrop(card: { status: ApplicationStatus }, col: Column): boolean {
   if (!col.drop || CLOSED.includes(card.status) || col.statuses.includes(card.status)) return false;
-  if (col.drop === "unsent") return !NOT_SENT.includes(card.status);
-  return true;
+  if (col.drop === "unsent") return !NOT_SENT.includes(card.status) && !pastInterview(card.status);
+  return canCorrect(card.status, col.drop);
 }
 
 /** A job not marked sent yet must be sent first: the board asks how before it moves on. */

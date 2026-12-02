@@ -36,7 +36,7 @@ export function MissingDetailCard({ jobId, need, quote, country }: { jobId: stri
   }
 
   return (
-    <form action={action} className="space-y-4 rounded-[var(--radius-card)] border border-brand-100 bg-gradient-to-br from-brand-50 to-white p-5" noValidate>
+    <form action={action} className="space-y-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5" noValidate>
       <input type="hidden" name="job_id" value={jobId} />
       <input type="hidden" name="kind" value={need} />
       <div className="flex items-start gap-3">

@@ -18,7 +18,7 @@ export function WorkingNotice({ title, steps, estimate = "Usually under a minute
   const slow = seconds >= 60;
 
   return (
-    <section role="status" aria-live="polite" aria-busy="true" className={`overflow-hidden rounded-[var(--radius-card)] border border-brand-200 bg-gradient-to-br from-brand-50 via-white to-sky-50 shadow-card ${compact ? "p-4" : "p-5 lg:p-6"}`}>
+    <section role="status" aria-live="polite" aria-busy="true" className={`overflow-hidden rounded-[var(--radius-card)] border border-brand-200 bg-brand-50 shadow-card ${compact ? "p-4" : "p-5 lg:p-6"}`}>
       <div className="flex items-start gap-4">
         <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white shadow-[var(--shadow-cta)]">
           <span className="size-6 animate-spin rounded-full border-[3px] border-white border-r-transparent" aria-hidden="true" />

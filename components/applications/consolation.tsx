@@ -27,7 +27,7 @@ export function Consolation({ open, reached, employer, onClose }: { open: boolea
 
   return (
     <dialog ref={ref} aria-labelledby="consolation-title" onClose={onClose} className="m-auto w-[min(92vw,460px)] overflow-hidden rounded-[var(--radius-panel)] p-0 shadow-raised backdrop:bg-brand-950/50 backdrop:backdrop-blur-sm open:animate-pop">
-      <div className="bg-gradient-to-b from-brand-50 to-white px-5 pt-6 sm:px-7">
+      <div className="bg-brand-50 px-5 pt-6 sm:px-7">
         <span className="grid size-14 place-items-center rounded-2xl bg-white text-care-600 shadow-card">
           <Sun1 size={28} variant="bulk" />
         </span>

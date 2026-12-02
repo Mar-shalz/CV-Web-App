@@ -11,8 +11,6 @@ import { captureJob } from "@/lib/jobs/capture";
 import { getJob } from "@/lib/jobs/data";
 import { getVerdict, runEligibility } from "@/lib/jobs/check";
 import { matchPercent } from "@/lib/rules/match-score";
-import { generateForJob, getLatestCv } from "@/lib/cv/data";
-import { accessOf } from "@/lib/entitlements";
 import { track } from "@/lib/analytics/server";
 import { reachOf, type Reach } from "@/lib/markets";
 import { findJobs, type FeedJob } from "./index";
@@ -28,11 +26,10 @@ import { stillOpen } from "./open";
 // to abroad that they can work in (their right to work, or a post offering visa sponsorship),
 // check that jobs on their list are still listed, run the full fit check on every one
 // worth checking, and list those they match limits.matches.min_match % or more. Searches
-// are shared by people looking for the same role. With "Tailor ahead" on, CVs are written
-// for the jobs on their list a few at a time (tailorPending); otherwise when they tap
-// Tailor. Nothing is ever sent for them.
+// are shared by people looking for the same role. CVs are written when they tap Tailor
+// (founder round 52 removed Tailor ahead). Nothing is ever sent for them.
 
-export type MatchRun = { ran: boolean; found: number; checked: number; matched: number; tailored?: number; reason?: "recent" | "no_roles" | "no_experience" };
+export type MatchRun = { ran: boolean; found: number; checked: number; matched: number; reason?: "recent" | "no_roles" | "no_experience" };
 
 const DAY = 86_400_000;
 
@@ -117,11 +114,7 @@ export async function runMatches(viewer: Viewer, opts: { minHours?: number } = {
 
   // 3. Still listed? Jobs on their list that closed leave it, before any CV is written for them.
   if (Date.now() - begun < 150_000) await recheckOpen(viewer, db);
-
-  // 4. Tailor ahead: CVs for the jobs on their list that don't have one yet, when there's
-  // time left in this run (otherwise on their next visit or search).
-  const { tailored } = Date.now() - begun < 170_000 ? await tailorPending(viewer, db) : { tailored: 0 };
-  return { ran: true, found: fresh_.length, checked: results.length, matched, tailored };
+  return { ran: true, found: fresh_.length, checked: results.length, matched };
 }
 
 /**
@@ -185,56 +178,6 @@ async function inTurn<T, R>(items: T[], parallel: number, deadline: number, fn: 
     }),
   );
   return out;
-}
-
-export type TailorRun = { tailored: number; left: number; error?: string };
-
-/**
- * Tailor ahead (founder rounds 35 and 38, D-209): CVs for the jobs on their list that don't
- * have one yet, best match first, limits.matches.tailor_ahead_per_run at a time. Covers
- * jobs listed before it was switched on, not only new matches. A CV already made for the
- * job is linked, not written again. Never starts someone's trial for them. `left` is how
- * many still wait; `error` says why a CV couldn't be written (the day's fair use limit).
- */
-export async function tailorPending(viewer: Viewer, db: SupabaseClient = createAdminClient()): Promise<TailorRun> {
-  if (viewer.preview || !isSupabaseConfigured() || isPreviewMode()) return { tailored: 0, left: 0 };
-  const { data: me } = await db.from("users").select("tailor_ahead").eq("id", viewer.id).maybeSingle();
-  if (!(me as { tailor_ahead?: boolean } | null)?.tailor_ahead) return { tailored: 0, left: 0 };
-  const { data: waiting } = await db
-    .from("job_matches")
-    .select("*, job:jobs(visa:parsed->>visa_sponsorship)")
-    .eq("user_id", viewer.id)
-    .eq("status", "matched")
-    .gte("match_percent", LIMITS.matches.min_match)
-    .is("cv_version_id", null)
-    .not("job_id", "is", null)
-    .order("checked_at", { ascending: false })
-    .limit(100);
-  // In the order Jobs for You shows them, so the CVs written first are for the jobs at the top.
-  const rows = listOrder((waiting ?? []) as Row[], await reachFor(viewer, db)) as (Row & { job_id: string })[];
-  if (!rows.length) return { tailored: 0, left: 0 };
-  const access = accessOf(viewer);
-  if (access.kind === "trial_ready") return { tailored: 0, left: rows.length, error: "Tailor ahead starts with your free trial. Tap Tailor my CV on a job to start it." };
-  if (access.kind === "trial_ended") return { tailored: 0, left: rows.length, error: "Your trial has ended, so Tailor ahead is paused." };
-
-  const outcomes = await Promise.all(
-    rows.slice(0, LIMITS.matches.tailor_ahead_per_run).map(async (m): Promise<string | null> => {
-      try {
-        let cvId = (await getLatestCv(viewer, m.job_id))?.id ?? null;
-        if (!cvId) {
-          const res = await generateForJob(viewer, await getJob(viewer, m.job_id));
-          if (!res.ok) return res.error;
-          cvId = res.cvId;
-        }
-        const { error } = await db.from("job_matches").update({ cv_version_id: cvId }).eq("id", m.id).eq("user_id", viewer.id);
-        return error ? "We couldn't save that CV. We'll try again later." : null;
-      } catch {
-        return "We couldn't write that CV just now. We'll try again later.";
-      }
-    }),
-  );
-  const tailored = outcomes.filter((o) => o === null).length;
-  return { tailored, left: rows.length - tailored, error: outcomes.find((o) => o !== null) ?? undefined };
 }
 
 /**
@@ -315,13 +258,12 @@ type MatchRow = Row & { title: string; employer: string; url: string; credit: Ma
 export type MatchView = { id: string; title: string; employer: string; location: string | null; remote: boolean; postedAt: string | null; url: string; credit: { text: string; link: string } | null; percent: number; jobId: string | null; tailored: boolean; isNew: boolean; source: "headcount" | "jobicy"; listedAt: string | null; sponsor: boolean };
 
 /** Jobs that fit them and are waiting for a yes or no: new on the list first, then the most recently posted (D-210). */
-export async function listMatches(viewer: Viewer): Promise<{ items: MatchView[]; searchedAt: string | null; tailorAhead: boolean; ready: boolean }> {
+export async function listMatches(viewer: Viewer): Promise<{ items: MatchView[]; searchedAt: string | null; ready: boolean }> {
   if (viewer.preview) {
     const ago = (d: number) => new Date(Date.now() - d * DAY).toISOString();
     return {
       ready: true,
       searchedAt: ago(0.2),
-      tailorAhead: false,
       items: [
         { id: "m3", title: "Finance Operations Associate (Remote)", employer: "Sample Fintech", location: "Remote (EMEA)", remote: true, postedAt: ago(1), url: "https://jobicy.com/jobs/0-sample", credit: { text: "Listed on Jobicy", link: "https://jobicy.com/jobs/0-sample" }, percent: 90, jobId: "demo", tailored: false, isNew: true, source: "jobicy", listedAt: ago(0.2), sponsor: false },
         { id: "m1", title: "Graduate Trainee, Finance", employer: "Northbridge Bank", location: "Lagos, Nigeria", remote: false, postedAt: ago(3), url: "https://example.com/jobs/1", credit: null, percent: 94, jobId: "demo", tailored: false, isNew: false, source: "headcount", listedAt: ago(0.2), sponsor: false },
@@ -336,13 +278,12 @@ export async function listMatches(viewer: Viewer): Promise<{ items: MatchView[];
     supabase.from("job_matches").select("*, job:jobs(visa:parsed->>visa_sponsorship)").eq("user_id", viewer.id).eq("status", "matched").order("checked_at", { ascending: false }).limit(100),
     supabase.from("users").select("*").eq("id", viewer.id).maybeSingle(),
   ]);
-  const u = me as { matches_searched_at?: string | null; tailor_ahead?: boolean } | null;
-  if (error) return { items: [], searchedAt: null, tailorAhead: false, ready: false };
+  const u = me as { matches_searched_at?: string | null } | null;
+  if (error) return { items: [], searchedAt: null, ready: false };
   const reach = await reachFor(viewer, supabase);
   return {
     ready: true,
     searchedAt: u?.matches_searched_at ?? null,
-    tailorAhead: Boolean(u?.tailor_ahead),
     items: listOrder((data ?? []) as MatchRow[], reach).map((m) => ({
       id: m.id,
       title: m.title,
@@ -361,12 +302,4 @@ export async function listMatches(viewer: Viewer): Promise<{ items: MatchView[];
       sponsor: sponsored({ ...m, visa: m.job?.visa }, reach),
     })),
   };
-}
-
-/** The Tailor ahead setting (off until set, and before migration section 26). */
-export async function tailorAheadOf(viewer: Viewer): Promise<boolean> {
-  if (viewer.preview) return false;
-  const supabase = await createClient();
-  const { data } = await supabase.from("users").select("*").eq("id", viewer.id).maybeSingle();
-  return Boolean((data as { tailor_ahead?: boolean } | null)?.tailor_ahead);
 }

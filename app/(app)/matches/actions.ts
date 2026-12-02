@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/lib/auth/viewer";
-import { recheckOpen, runMatches, tailorPending, type MatchRun, type TailorRun } from "@/lib/jobfeed/match";
+import { recheckOpen, runMatches, type MatchRun } from "@/lib/jobfeed/match";
 import { stillOpen, type OpenState } from "@/lib/jobfeed/open";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getJob } from "@/lib/jobs/data";
@@ -46,15 +46,6 @@ export async function searchMatches(): Promise<MatchRun | { ran: false; error: s
   return run;
 }
 
-/** Tailor ahead (D-209): CVs for the jobs on their list that don't have one yet, a few at a time. */
-export async function tailorAheadNow(): Promise<TailorRun> {
-  const viewer = await getViewer();
-  if (!viewer) return { tailored: 0, left: 0, error: "Please sign in again." };
-  const run = await tailorPending(viewer);
-  if (run.tailored) revalidatePath("/matches");
-  return run;
-}
-
 /** Still listed? (founder round 42, D-213): the jobs on their list not checked lately. Closed ones leave it. */
 export async function checkOpenNow(): Promise<{ checked: number; closed: number }> {
   const viewer = await getViewer();
@@ -66,7 +57,7 @@ export async function checkOpenNow(): Promise<{ checked: number; closed: number 
 
 /**
  * Tailor (D-205): the job becomes theirs, like one they added, and goes to the CV, where
- * the CV is written now (or is already there with Tailor ahead). From then on it lives in
+ * the CV is written now (or is already there). From then on it lives in
  * My Applications.
  */
 export async function acceptMatch(matchId: string): Promise<{ ok: true; href: string } | { ok: false; error: string; closed?: true }> {
@@ -106,18 +97,5 @@ export async function dismissMatch(matchId: string): Promise<{ ok: boolean }> {
   const { data } = await supabase.from("job_matches").update({ status: "dismissed", decided_at: new Date().toISOString() }).eq("id", matchId).eq("user_id", viewer.id).select("match_percent").maybeSingle();
   await track("match_decided", { decision: "dismiss", percent: data?.match_percent ?? 0 }, viewer.id);
   revalidatePath("/matches");
-  return { ok: true };
-}
-
-/** Tailor ahead (founder round 35): write the CV as soon as a job matches. Off by default. */
-export async function setTailorAhead(on: boolean): Promise<{ ok: boolean; error?: string }> {
-  const viewer = await getViewer();
-  if (!viewer) return { ok: false, error: "Please sign in again." };
-  if (viewer.preview) return { ok: true };
-  const supabase = await createClient();
-  const { error } = await supabase.from("users").update({ tailor_ahead: Boolean(on) }).eq("id", viewer.id);
-  if (error) return { ok: false, error: error.code === "PGRST204" || error.code === "42703" ? "This setting needs the latest database update." : "We couldn't save that. Try again." };
-  revalidatePath("/matches");
-  revalidatePath("/settings");
   return { ok: true };
 }

@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest & { share_target: unk
     display: "standalone",
     orientation: "portrait",
     background_color: "#f6f8fc",
-    theme_color: "#1e47d9",
+    theme_color: "#1a3458",
     lang: "en-NG",
     // Android "Share" from WhatsApp, Instagram or a browser sends the job straight in (Slice 3).
     share_target: {

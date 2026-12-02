@@ -269,7 +269,7 @@ export function SendPack({
   if (sent) {
     return (
       <section
-        className="mx-auto max-w-xl animate-pop rounded-[var(--radius-panel)] border border-proof-100 bg-gradient-to-b from-proof-50 to-white p-8 text-center"
+        className="mx-auto max-w-xl animate-pop rounded-[var(--radius-panel)] border border-proof-100 bg-proof-50 p-8 text-center"
         role="status"
       >
         <span className="mx-auto grid size-20 place-items-center rounded-full bg-proof-600 text-white shadow-raised">

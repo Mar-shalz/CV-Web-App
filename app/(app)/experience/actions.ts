@@ -33,8 +33,7 @@ async function ctx() {
 }
 
 function done(): VaultActionState {
-  revalidatePath("/experience", "layout");
-  revalidatePath("/home");
+  revalidatePath("/", "layout"); // an experience edit reaches every screen: home, tailored CVs, jobs (round 52)
   return { ok: true };
 }
 

@@ -157,7 +157,7 @@ export function MockInterview({ applicationId, initial, voice }: { applicationId
     return (
       <section aria-label="Mock interview" className="rounded-[var(--radius-card)] border border-ink-150 bg-white p-5 shadow-card lg:p-6">
         {header}
-        <div className="mt-4 rounded-2xl bg-gradient-to-br from-brand-900 to-brand-700 p-5 text-white" role="status">
+        <div className="mt-4 rounded-2xl bg-brand-900 p-5 text-white" role="status">
           <p className="text-xs font-semibold uppercase tracking-[0.1em] text-white/70">Your interview analysis</p>
           <p className="mt-2 text-[1.0625rem] leading-7">{mock.wrap?.encouragement ?? "You practised out loud, which is the hard part. Go through the notes on each answer below."}</p>
           {rated.length ? (
@@ -315,15 +315,16 @@ export function MockInterview({ applicationId, initial, voice }: { applicationId
                   {error}
                 </p>
               ) : null}
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <Button pending={busy} onClick={send} disabled={busy || answer.trim().length < 15} aria-busy={busy || undefined}>
-                  {mock.turns.length >= mock.total ? "Send and see my analysis" : "Send answer"}
-                </Button>
+              {/* Next sits on the right, End and see my analysis to its left (founder round 52). */}
+              <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
                 {answered.length ? (
                   <button type="button" onClick={finish} disabled={ending} className="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-ink-600 hover:text-ink-900 disabled:opacity-60">
                     {ending ? "Wrapping up" : "End and see my analysis"}
                   </button>
                 ) : null}
+                <Button pending={busy} onClick={send} disabled={busy || answer.trim().length < 15} aria-busy={busy || undefined}>
+                  {mock.turns.length >= mock.total ? "Finish and see my analysis" : "Next"}
+                </Button>
               </div>
             </div>
           )}

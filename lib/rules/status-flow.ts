@@ -45,11 +45,16 @@ export const CLOSED: readonly ApplicationStatus[] = ["rejected", "withdrawn"];
  * A correction on the applications board (founder round 34, D-202): the person moves a
  * job to the stage they know it's at, back or forward, skipping stages, because real
  * replies don't follow the flow. Anything but a closed application, and only to a
- * different stage. Going back to "not sent" is an undo of "sent" (lib/applications/status.ts).
+ * different stage, and never back once it reached Interview (round 52). Going back to "not sent" is an undo of "sent" (lib/applications/status.ts).
  */
 export function canCorrect(from: ApplicationStatus, to: ApplicationStatus): boolean {
-  return from !== to && !CLOSED.includes(from);
+  if (from === to || CLOSED.includes(from)) return false;
+  return !pastInterview(from) || CLOSED.includes(to) || LOCKED.indexOf(to) > LOCKED.indexOf(from);
 }
+
+/** Interview and after, in order. Once a job reaches Interview it only moves forward (founder round 52). */
+const LOCKED: readonly ApplicationStatus[] = ["interview", "second_interview", "offer", "accepted"];
+export const pastInterview = (status: ApplicationStatus) => LOCKED.includes(status);
 
 export function nextStatuses(from: ApplicationStatus): readonly ApplicationStatus[] {
   return TRANSITIONS[from];

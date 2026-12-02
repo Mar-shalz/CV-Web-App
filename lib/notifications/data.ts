@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { Viewer } from "@/lib/auth/viewer";
 import { accessOf } from "@/lib/entitlements";
 import { PREP_LATER } from "./prep";
+import { careDue } from "@/lib/shortlist/logistics";
 
 export type InboxKind = "message" | "payment" | "pass" | "trial" | "application" | "system" | "announcement";
 export type InboxItem = { id: string; kind: InboxKind; title: string; body: string | null; link: string | null; at: string; unread: boolean };
@@ -25,6 +26,7 @@ function previewInbox(): Inbox {
 export async function getInbox(viewer: Viewer): Promise<Inbox> {
   if (viewer.preview) return previewInbox();
   const supabase = await createClient();
+  await interviewCare(viewer, supabase).catch(() => {}); // a missed check-in must never break the app
   const [{ data: personal }, { data: live }, { data: reads }] = await Promise.all([
     supabase.from("notifications").select("id, kind, title, body, link, created_at, read_at").eq("user_id", viewer.id).order("created_at", { ascending: false }).limit(30),
     supabase.from("announcements").select("id, title, body, link, audience, starts_at").order("starts_at", { ascending: false }).limit(10),
@@ -42,6 +44,39 @@ export async function getInbox(viewer: Viewer): Promise<Inbox> {
     .sort((x, y) => y.at.localeCompare(x.at))
     .slice(0, 30);
   return { items, unread: items.filter((i) => i.unread).length };
+}
+
+type CareRow = { application_id: string; invite_details: { date?: string | null; time?: string | null } | null; applications: { status: string; job_snapshot: { parsed?: { employer_name?: string | null } | null } | null } | null };
+
+/**
+ * Care after an interview (founder round 52): 6 hours after the date and time the person
+ * set, one message asking how it went, while the job is still at Interview.
+ */
+async function interviewCare(viewer: Viewer, supabase: Awaited<ReturnType<typeof createClient>>): Promise<void> {
+  const weekAgo = new Date(Date.now() - 8 * 86_400_000).toISOString().slice(0, 10);
+  const { data } = await supabase
+    .from("shortlist_sessions")
+    .select("application_id, invite_details, applications(status, job_snapshot)")
+    .eq("user_id", viewer.id)
+    .gte("invite_details->>date", weekAgo)
+    .limit(20);
+  const due = ((data ?? []) as unknown as CareRow[]).filter(
+    (r) => r.invite_details && ["interview", "second_interview"].includes(r.applications?.status ?? "") && careDue({ date: r.invite_details.date ?? null, time: r.invite_details.time ?? null }),
+  );
+  if (!due.length) return;
+  const key = (r: CareRow) => `interview_care:${r.application_id}:${r.invite_details?.date}`;
+  const { data: sent } = await supabase.from("notifications").select("dedupe_key").eq("user_id", viewer.id).in("dedupe_key", due.map(key));
+  const done = new Set((sent ?? []).map((n) => n.dedupe_key));
+  for (const r of due.filter((d) => !done.has(key(d)))) {
+    const employer = r.applications?.job_snapshot?.parsed?.employer_name;
+    await notify(viewer.id, {
+      kind: "application",
+      title: employer ? `How did your interview at ${employer} go?` : "How did your interview go?",
+      body: "We hope it went well. While it's fresh, note the questions they asked and how you answered. It helps with the next one, whatever they decide.",
+      link: `/applications/${r.application_id}/debrief`,
+      dedupeKey: key(r),
+    });
+  }
 }
 
 /** Opening the panel marks everything in it as read. */

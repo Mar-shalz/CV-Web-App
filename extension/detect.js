@@ -203,7 +203,7 @@ export function pickArea() {
     const tip = document.createElement("div");
     box.id = "rcpt-pick";
     box.style.cssText = "position:fixed;inset:0;z-index:2147483647;cursor:crosshair;background:rgba(15,23,42,.35);touch-action:none";
-    sel.style.cssText = "position:fixed;display:none;border:2px solid #fff;outline:2px solid #1e47d9;background:rgba(255,255,255,.1);pointer-events:none";
+    sel.style.cssText = "position:fixed;display:none;border:2px solid #fff;outline:2px solid #1a3458;background:rgba(255,255,255,.1);pointer-events:none";
     tip.style.cssText = "position:fixed;top:12px;left:50%;transform:translateX(-50%);max-width:90vw;padding:8px 12px;border-radius:10px;background:#0f172a;color:#fff;font:600 14px/1.4 system-ui,sans-serif;pointer-events:none";
     tip.textContent = "Drag over the job advert. Press Esc to cancel.";
     box.append(sel, tip);

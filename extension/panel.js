@@ -252,6 +252,7 @@ async function findForm() {
   const more = h("div", {});
   // The job this form is for gives the CV to attach and the context for written answers:
   // the job scanned in the panel, or one the person pastes (D-218).
+  const btn = h("button", { class: "btn primary", type: "button", style: "margin-top:10px" }, icon("tick", 18), "Fill this form");
   const fill = async () => {
     more.replaceChildren();
     let c = openJob?.captured || null;
@@ -260,38 +261,68 @@ async function findForm() {
       c = await ensureCaptured().catch(() => null);
       if (c) keepOpen();
     }
-    if (!c) return askJob(more, say);
-    fillFor(c, say, more);
+    if (!c) return askJob(more, say, btn);
+    await busy(btn, () => fillFor(c, say, more));
   };
+  btn.addEventListener("click", fill);
   formNote = h(
     "section",
     { class: "card" },
     h("p", { class: "eyebrow" }, "Application form on this page"),
     h("p", { class: "small", style: "margin-top:6px;color:var(--ink-2)" }, "We fill in your details, attach your CV for this job and draft the written answers. You check it and press Submit."),
-    h("button", { class: "btn primary", type: "button", style: "margin-top:10px", onclick: fill }, icon("tick", 18), "Fill this form"),
+    btn,
     note,
     more,
   );
 }
 
+/**
+ * The Fill button shows it is working until filling ends (round 52). The panel stays on this
+ * form while it fills: switching tabs doesn't re-render it, and the fill keeps going in the
+ * form's own tab, so the person can look elsewhere and come back.
+ */
+async function busy(btn, run) {
+  const label = [...btn.childNodes];
+  btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
+  btn.replaceChildren(h("span", { class: "spin small-spin", "aria-hidden": "true" }), "Filling the form…");
+  working = true;
+  try {
+    await run();
+  } finally {
+    working = false;
+    btn.disabled = false;
+    btn.removeAttribute("aria-busy");
+    btn.replaceChildren(...label);
+  }
+}
+
 /** Fills for a job, then offers what's missing: its CV, or recording that it was submitted. */
 async function fillFor(c, say, more) {
-  const res = await fillPage(c, say);
+  let res = await fillPage(c, say);
   if (!res) return;
+  // Your details go in first; the CV for this job is written last, then attached (round 52).
+  if (!res.cv && c.jobId) {
+    say("Your details are in. Now writing your CV for this job, from experience you've confirmed. Usually 20 to 60 seconds. You can switch tabs: we keep filling this form.");
+    try {
+      const { cv } = await api("/api/ext/apply", { step: "cv", jobId: c.jobId });
+      // The same step as Accept in the app: lines with words we couldn't trace stay in the person's own words.
+      await api("/api/ext/apply", { step: "accept", jobId: c.jobId, cvId: cv.cvId });
+      keepOpen({ apply: { cv, mode: "form", accepted: true } });
+    } catch (e) {
+      if (e.message !== "signin") say(`${e.message || "We couldn't write your CV."} Your details are filled. Attach a CV yourself, or try again.`, true);
+      return;
+    }
+    res = (await fillPage(c, say, res.tabId, res.filled)) || res;
+  }
   more.replaceChildren(
-    res.cv
-      ? h("button", { class: "btn outline", type: "button", style: "margin-top:10px", onclick: () => submitted(c, say) }, icon("tick", 18), "I've submitted it")
-      : h(
-          "div",
-          { style: "margin-top:10px" },
-          h("p", { class: "small muted" }, "Write your CV for this job, and we attach it and draft the written answers. Usually 20 to 60 seconds."),
-          h("button", { class: "btn outline", type: "button", style: "margin-top:8px", onclick: () => (more.replaceChildren(), applyNow(c, "form")) }, icon("magic", 18), "Write my CV for this job"),
-        ),
+    c.jobId ? h("button", { class: "btn ghost", type: "button", style: "margin-top:10px", onclick: () => chrome.tabs.create({ url: `${APP_URL}/jobs/${c.jobId}/cv` }) }, icon("external", 16), "Read the CV we attached") : null,
+    h("button", { class: "btn outline", type: "button", style: "margin-top:10px", onclick: () => submitted(c, say) }, icon("tick", 18), "I've submitted it"),
   );
 }
 
 /** No job in the panel: ask for the advert, pasted here or scanned on its own page. */
-function askJob(more, say) {
+function askJob(more, say, btn) {
   const box = h("textarea", { class: "paste", rows: "5", placeholder: "Paste the job description here", "aria-label": "Job description" });
   const use = async () => {
     const text = box.value.trim();
@@ -303,7 +334,7 @@ function askJob(more, say) {
       const c = await ensureCaptured();
       more.replaceChildren();
       jobCard();
-      fillFor(c, say, more);
+      await busy(btn, () => fillFor(c, say, more));
     } catch (e) {
       if (e.message !== "signin") say(e.message, true);
     }
@@ -835,10 +866,10 @@ function copyButton(text, label) {
  * details, the CV file and the cover note, plus first drafts of written questions marked
  * for them to read. We never press Submit. Personal details stay for them to fill.
  */
-async function fillPage(c, say) {
+async function fillPage(c, say, tabId = null, prior = 0) {
   try {
     if (!(await hasAllSites()) && !(await chrome.permissions.request({ origins: ["<all_urls>"] }))) return say("Allow __APP_NAME__ on this site so it can fill the form.", true);
-    const tab = await activeTab();
+    const tab = tabId ? await chrome.tabs.get(tabId) : await activeTab();
     if (!tab?.id || !/^https?:/.test(tab.url || "")) return say("Open the employer's application form in this window, then try again.", true);
     say("Reading the form…");
     const frames = await chrome.scripting.executeScript({ target: { tabId: tab.id, allFrames: true }, func: scanFormFields });
@@ -851,7 +882,7 @@ async function fillPage(c, say) {
       const blob = await fetch(`${APP_URL}/api/ext/cv?cvId=${encodeURIComponent(res.cv.cvId)}&style=classic`, { headers: { authorization: `Bearer ${token}` } }).then((r) => (r.ok ? r.blob() : null));
       if (blob) file = { name: res.cv.file, mime: "application/pdf", base64: await blobToBase64(blob) };
     }
-    let filled = 0;
+    let filled = prior; // a second pass, after the CV is written, adds to the first
     let review = 0;
     for (const frameId of [...new Set(fields.map((f) => f.frameId))]) {
       const keys = new Set(fields.filter((f) => f.frameId === frameId).map((f) => f.key));
@@ -870,7 +901,7 @@ async function fillPage(c, say) {
     if (res.needsCv && !c.jobId) parts.push("Written questions are left for you.");
     parts.push("We never press Submit: check every field, then submit it yourself.");
     say(parts.join(" "));
-    return res;
+    return { ...res, tabId: tab.id, filled };
   } catch (e) {
     if (e.message !== "signin") say(e.message || "We couldn't fill this form. Try again.", true);
   }

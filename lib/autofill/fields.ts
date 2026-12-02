@@ -17,6 +17,8 @@ export type FieldKind =
   | "current_employer"
   | "school"
   | "qualification"
+  | "grade"
+  | "graduation_year"
   | "cover_letter"
   | "cv_file"
   | "question"
@@ -41,19 +43,22 @@ export function classify(f: FormField): FieldKind {
   if (ac === "given-name" || /\b(first|given) ?name\b|\bforename\b/.test(t)) return "first_name";
   if (ac === "family-name" || /\b(last|family|sur) ?name\b|\bsurname\b/.test(t)) return "last_name";
   if (f.type === "email" || ac === "email" || /\be-?mail\b/.test(t)) return "email";
-  if (f.type === "tel" || ac.startsWith("tel") || /\b(phone|mobile|telephone|whatsapp number|cell)\b/.test(t)) return "phone";
-  if (/\blinked ?in\b/.test(t)) return "linkedin";
+  if (f.type === "tel" || ac.startsWith("tel") || /\b(phone|mobile|telephone|whatsapp number|cell|contact number)/.test(t)) return "phone";
+  if (/\blinked ?in/.test(t)) return "linkedin";
   if (f.type === "url" || ac === "url" || /\b(website|portfolio|personal site|github)\b/.test(t)) return "website";
   if (/\bcover ?letter\b|\bmessage to (the )?(hiring|recruit)/.test(t)) return "cover_letter";
   // A written question: phrased as one, or a long prompt over a big text box.
   if (QUESTION.test(f.label.trim()) || (f.type === "textarea" && f.label.trim().length >= 25)) return "question";
-  if (ac === "name" || /^(full )?name\b|\bfull name\b|\byour name\b/.test(t)) return "full_name";
+  if (ac === "name" || /^(full )?name\b(?! of)|\bfull name\b|\byour name\b/.test(t)) return "full_name";
   if (ac === "address-level2" || /\b(city|town)\b/.test(t)) return "city";
   if (ac === "address-level1" || /\b(state|region|province)\b/.test(t)) return "region";
   if (/\b(current|most recent|present) (job )?(title|position|role)\b|\bjob title\b/.test(t)) return "current_title";
   if (/\b(current|most recent|present) (employer|company|organi[sz]ation)\b/.test(t)) return "current_employer";
-  if (/\b(school|university|college|institution|polytechnic)\b/.test(t)) return "school";
-  if (/\b(degree|qualification|course of study|field of study|discipline)\b/.test(t)) return "qualification";
+  // Education (round 52): grade and year first, since "class of degree" and "year of graduation" share words with the others.
+  if (/\b(class of degree|degree class|grade|cgpa|gpa)\b/.test(t)) return "grade";
+  if (/\b(graduation year|year of graduation|year graduated|graduation date|date of graduation|year of completion)\b/.test(t)) return "graduation_year";
+  if (/\b(highest (level of )?(education|qualification)|degree|qualification|course|major|programme|program of study|field of study|discipline)\b/.test(t)) return "qualification";
+  if (/\b(school|university|college|institution|polytechnic|alma mater|education)\b/.test(t)) return "school";
   return "unknown";
 }
 

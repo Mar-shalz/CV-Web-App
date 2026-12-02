@@ -35,9 +35,9 @@ export const maxDuration = 300;
 export const metadata: Metadata = { title: "Job Check" };
 
 const VERDICT = {
-  apply: { label: "Apply", tone: "from-proof-50 border-proof-100", icon: TickCircle, iconTone: "bg-proof-600" },
-  apply_with_care: { label: "Apply with care", tone: "from-care-50 border-care-100", icon: Warning2, iconTone: "bg-care-600" },
-  skip: { label: "Skip this one", tone: "from-ink-100 border-ink-200", icon: MinusCircle, iconTone: "bg-ink-600" },
+  apply: { label: "Apply", tone: "bg-proof-50 border-proof-100", icon: TickCircle, iconTone: "bg-proof-600" },
+  apply_with_care: { label: "Apply with care", tone: "bg-care-50 border-care-100", icon: Warning2, iconTone: "bg-care-600" },
+  skip: { label: "Skip this one", tone: "bg-ink-100 border-ink-200", icon: MinusCircle, iconTone: "bg-ink-600" },
 } as const;
 
 const RULE = { pass: { label: "Met", tone: "proof" }, fail: { label: "Not met", tone: "neutral" }, unknown: { label: "Need a detail", tone: "brand" }, care: { label: "Check this", tone: "care" }, not_applicable: { label: "Doesn't apply", tone: "neutral" } } as const;
@@ -189,7 +189,7 @@ async function VerdictHero({ promise, viewer, job, extras }: { promise: Promise<
   const pct = matchPercent(v.requirements, job.parsed.requirements, new Set(addedForJob(extras, job.id).keys()));
 
   return (
-    <section aria-labelledby="verdict-title" className={`animate-pop rounded-[var(--radius-panel)] border bg-gradient-to-br to-white p-5 lg:px-6 lg:py-5 ${t.tone}`}>
+    <section aria-labelledby="verdict-title" className={`animate-pop rounded-[var(--radius-panel)] border p-5 lg:px-6 lg:py-5 ${t.tone}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-4">
           <span className={`grid size-14 shrink-0 place-items-center rounded-2xl text-white shadow-raised lg:size-12 ${t.iconTone}`}>

@@ -128,3 +128,17 @@ export const getVault = cache(async (viewer: Viewer): Promise<Vault> => {
   }));
   return summarise(sortRoles(mapped));
 });
+
+/** True when a role or line in the vault was added or edited after `since` (round 52: tailored CVs notice experience edits). */
+export async function vaultChangedSince(viewer: Viewer, since: string, addedFromCv: ReadonlySet<string> = new Set()): Promise<boolean> {
+  if (viewer.preview) return false;
+  const supabase = await createClient();
+  // shortcut: a deleted line leaves no timestamp, so deletions alone don't trigger the notice; add a users.vault_changed_at column if that matters.
+  const [roles, items] = await Promise.all([
+    supabase.from("vault_roles").select("id", { count: "exact", head: true }).eq("user_id", viewer.id).gt("updated_at", since),
+    supabase.from("vault_items").select("id, created_at").eq("user_id", viewer.id).gt("updated_at", since).limit(50),
+  ]);
+  // A line added from this CV's own review ("Add this to your experience") is already in it.
+  const other = (items.data ?? []).filter((i) => !(addedFromCv.has(i.id) && i.created_at > since));
+  return (roles.count ?? 0) + other.length > 0;
+}

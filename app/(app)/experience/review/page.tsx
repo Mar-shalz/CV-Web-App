@@ -60,7 +60,7 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
           ))}
         </div>
       ) : (
-        <section className="animate-pop rounded-[var(--radius-panel)] border border-proof-100 bg-gradient-to-b from-proof-50 to-white p-8 text-center">
+        <section className="animate-pop rounded-[var(--radius-panel)] border border-proof-100 bg-proof-50 p-8 text-center">
           <span className="mx-auto grid size-16 place-items-center rounded-full bg-proof-600 text-white shadow-raised">
             <TickCircle size={36} variant="bulk" />
           </span>

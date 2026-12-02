@@ -3,7 +3,6 @@
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { saveProfile, setLowData, removeSensitive, setConsent, deleteAccount, type SettingsState } from "@/app/(app)/settings/actions";
-import { setTailorAhead } from "@/app/(app)/matches/actions";
 import { Field, TextInput, inputClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { TickCircle, Trash, DocumentDownload, Danger } from "@/components/icons";
@@ -118,62 +117,6 @@ export function DataSaverSwitch({ initial, icon }: { initial: boolean; icon?: Re
             if (!ok) setOn(!next);
             // Apply at once on this page too, before the refresh arrives.
             document.querySelector("[data-app-shell]")?.toggleAttribute("data-low-data", ok ? next : !next);
-          });
-        }}
-        className="peer sr-only"
-      />
-      <span aria-hidden="true" className="relative h-7 w-12 shrink-0 rounded-full bg-ink-200 transition-colors peer-checked:bg-brand-600 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-100 after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-5" />
-    </label>
-  );
-}
-
-/** Tailor ahead (founder rounds 35 and 38, D-205, D-209): CVs written for the jobs in Jobs for You. Off by default. */
-/**
- * Jobs for You links here with #tailor-ahead to switch it (founder round 36): the row is picked
- * out when they arrive. It says when the change is saved, or why not (founder round 42: a
- * switch that flipped back with no word looked broken).
- */
-export function TailorAheadSwitch({ initial, icon }: { initial: boolean; icon?: ReactNode }) {
-  const router = useRouter();
-  const [on, setOn] = useState(initial);
-  const [saving, start] = useTransition();
-  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
-  const [lit, setLit] = useState(false);
-  useEffect(() => {
-    if (window.location.hash !== "#tailor-ahead") return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLit(true);
-    document.getElementById("tailor-ahead")?.scrollIntoView({ block: "center" });
-    const t = setTimeout(() => setLit(false), 2400);
-    return () => clearTimeout(t);
-  }, []);
-  return (
-    <label id="tailor-ahead" className={`flex min-h-[76px] scroll-mt-24 cursor-pointer items-center gap-3.5 rounded-2xl px-3 py-3 transition-colors duration-500 hover:bg-ink-50 ${lit ? "bg-brand-50 ring-2 ring-brand-300" : ""}`}>
-      {icon ? <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink-75 text-ink-700">{icon}</span> : null}
-      <span className="min-w-0 flex-1">
-        <span className="block text-[0.9375rem] font-semibold text-ink-900">Tailor ahead</span>
-        <span className="block text-[0.8125rem] leading-5 text-ink-500">{on ? "On. We write your CV for each job in Jobs for You, a few at a time, so it's ready when you look." : "Off. Your CV for a match is written when you tap Tailor. CVs already written stay ready."}</span>
-        <span role="status" className={`block text-[0.8125rem] font-medium leading-5 ${note && !note.ok ? "text-flag-700" : "text-proof-700"}`}>
-          {saving ? "Saving..." : note?.text}
-        </span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        checked={on}
-        onChange={(e) => {
-          const next = e.target.checked;
-          setOn(next);
-          setNote(null);
-          start(async () => {
-            const res = await setTailorAhead(next).catch(() => ({ ok: false, error: "You seem to be offline. Try again when you're connected." }));
-            if (!res.ok) {
-              setOn(!next);
-              setNote({ ok: false, text: res.error ?? "We couldn't save that. Try again." });
-              return;
-            }
-            setNote({ ok: true, text: next ? "Saved. Tailor ahead is on." : "Saved. Tailor ahead is off." });
-            router.refresh();
           });
         }}
         className="peer sr-only"

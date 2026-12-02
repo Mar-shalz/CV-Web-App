@@ -8,22 +8,22 @@
  */
 @theme {
   /* Proof Blue: primary brand and action colour */
-  --color-brand-50: #eef3ff;
-  --color-brand-100: #dce6ff;
-  --color-brand-200: #b9ccff;
-  --color-brand-300: #8daaff;
-  --color-brand-400: #5b82fa;
-  --color-brand-500: #3461f0;
-  --color-brand-600: #1e47d9;
-  --color-brand-700: #1838ae;
-  --color-brand-800: #172f87;
-  --color-brand-900: #14275f;
-  --color-brand-950: #0b1838;
+  --color-brand-50: #eef2f8;
+  --color-brand-100: #dde5f0;
+  --color-brand-200: #bccadf;
+  --color-brand-300: #93a7c4;
+  --color-brand-400: #6e82a0;
+  --color-brand-500: #34507c;
+  --color-brand-600: #1a3458;
+  --color-brand-700: #15294a;
+  --color-brand-800: #11243f;
+  --color-brand-900: #0f2340;
+  --color-brand-950: #09182a;
 
   /* Sky: gradient light only, never behind text */
-  --color-sky-200: #bae6fd;
-  --color-sky-300: #7dd3fc;
-  --color-sky-400: #38bdf8;
+  --color-sky-200: #b3ece3;
+  --color-sky-300: #5fd6c4;
+  --color-sky-400: #00b8a0;
 
   /* Ink: neutrals with a cool blue cast */
   --color-ink-950: #0b1220;
@@ -46,27 +46,27 @@
   --color-paper-edge: #efe9da;
 
   /* Verdict and status colours. Always paired with an icon and a word. */
-  --color-proof-50: #e7f6ee;
-  --color-proof-100: #c9ecd9;
-  --color-proof-400: #3dbf8c;
-  --color-proof-500: #12996a;
-  --color-proof-600: #0b7a53;
-  --color-proof-700: #08603f;
-  --color-proof-800: #064a31;
+  --color-proof-50: #e6f8f5;
+  --color-proof-100: #c2efe8;
+  --color-proof-400: #00b8a0;
+  --color-proof-500: #00a08b;
+  --color-proof-600: #007c6c;
+  --color-proof-700: #006357;
+  --color-proof-800: #004c43;
   --color-care-50: #fff4e2;
   --color-care-100: #fde3b8;
   /* Bar fills and light text on dark (match bar, job check score, toasts). */
-  --color-care-400: #f2a93b;
-  --color-care-500: #d9820f;
+  --color-care-400: #f59e0b;
+  --color-care-500: #d97706;
   --color-care-600: #a15c07;
   --color-care-700: #7f4805;
   --color-care-800: #5f3604;
   --color-flag-50: #fdecec;
   --color-flag-100: #f9cfcf;
-  --color-flag-400: #f07575;
-  --color-flag-500: #dc3c3c;
-  --color-flag-600: #c42b2b;
-  --color-flag-700: #9f1f1f;
+  --color-flag-400: #f87171;
+  --color-flag-500: #ef4444;
+  --color-flag-600: #dc2626;
+  --color-flag-700: #b91c1c;
   /* New on a list (founder round 40): its own colour, apart from Proof Blue. White text 7.1:1 on fresh-600. */
   --color-fresh-50: #f4f0ff;
   --color-fresh-600: #6d28d9;
@@ -80,9 +80,9 @@
   --radius-panel: 20px;
 
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 6px 20px -10px rgb(15 23 42 / 0.10);
-  --shadow-hover: 0 2px 6px rgb(15 23 42 / 0.05), 0 18px 36px -18px rgb(23 47 135 / 0.28);
-  --shadow-raised: 0 2px 4px rgb(15 23 42 / 0.06), 0 20px 40px -20px rgb(23 47 135 / 0.45);
-  --shadow-cta: 0 10px 24px -10px rgb(30 71 217 / 0.65);
+  --shadow-hover: 0 2px 6px rgb(15 23 42 / 0.05), 0 18px 36px -18px rgb(17 36 63 / 0.28);
+  --shadow-raised: 0 2px 4px rgb(15 23 42 / 0.06), 0 20px 40px -20px rgb(17 36 63 / 0.45);
+  --shadow-cta: 0 10px 24px -10px rgb(26 52 88 / 0.65);
 
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -118,7 +118,7 @@
 
 :root {
   color-scheme: light;
-  --app-bg: #f5f7fb;
+  --app-bg: #f5f3ee;
 }
 
 html {
@@ -156,7 +156,7 @@ body {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: linear-gradient(155deg, #2f5ef0 0%, #1e47d9 38%, #1838ae 70%, #14247a 100%);
+  background: var(--color-brand-900);
 }
 .aurora::before,
 .aurora::after {
@@ -172,7 +172,7 @@ body {
   height: 70%;
   left: 18%;
   top: 6%;
-  background: radial-gradient(closest-side, rgb(125 211 252 / 0.95), rgb(56 189 248 / 0.55) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(95 214 196 / 0.95), rgb(0 184 160 / 0.55) 55%, transparent);
   animation: var(--animate-aurora);
 }
 .aurora::after {
@@ -180,7 +180,7 @@ body {
   height: 55%;
   left: -12%;
   top: 2%;
-  background: radial-gradient(closest-side, rgb(147 197 253 / 0.7), transparent);
+  background: radial-gradient(closest-side, rgb(179 236 227 / 0.7), transparent);
   animation: var(--animate-aurora);
   animation-duration: 24s;
   animation-direction: alternate-reverse;
@@ -191,7 +191,7 @@ body {
   inset: auto 0 0 0;
   height: 60%;
   z-index: -1;
-  background: linear-gradient(to top, rgb(11 24 56 / 0.72), rgb(20 39 95 / 0.35) 55%, transparent);
+  background: linear-gradient(to top, rgb(9 24 42 / 0.72), rgb(15 35 64 / 0.35) 55%, transparent);
   pointer-events: none;
 }
 
@@ -206,17 +206,14 @@ body {
 
 /* Compact brand gradient for small surfaces (plan card, CTA tiles) */
 .brand-gradient {
-  background:
-    radial-gradient(120% 80% at 85% 0%, rgb(56 189 248 / 0.55) 0%, rgb(56 189 248 / 0) 55%),
-    radial-gradient(90% 70% at 10% 100%, rgb(11 24 56 / 0.9) 0%, rgb(11 24 56 / 0) 60%),
-    linear-gradient(160deg, #3461f0 0%, #1e47d9 40%, #172f87 100%);
+  background: var(--color-brand-900);
 }
 
 /* Sidebar active item, as in the reference: a soft wash that fades to the right */
 /* Sidebar active item, from the founder's reference: an inset pill in a flat, soft
    periwinkle wash with a navy bar as its left edge. Icon and label turn navy. */
 .nav-active {
-  background: rgb(30 71 217 / 0.08);
+  background: rgb(26 52 88 / 0.08);
 }
 
 /* The torn edge: only on record cards (job snapshot, the CV you sent). */
@@ -406,8 +403,8 @@ select {
   transform-origin: left;
   transform: scaleX(0);
   opacity: 0;
-  background: linear-gradient(90deg, var(--color-brand-500), var(--color-sky-400));
-  box-shadow: 0 0 10px rgb(52 97 240 / 0.6);
+  background: var(--color-proof-400);
+  box-shadow: 0 0 10px rgb(0 184 160 / 0.6);
 }
 .nav-progress[data-phase="loading"] {
   opacity: 1;
@@ -438,7 +435,7 @@ html[data-navigating] { cursor: progress; }
 /* Softer bloom for surfaces with longer text on them (Home hero) */
 .aurora-soft::before { opacity: 0.55; }
 .aurora-soft::after { opacity: 0.45; }
-.aurora-soft .aurora-floor { height: 100%; background: linear-gradient(to top right, rgb(11 24 56 / 0.7), rgb(20 39 95 / 0.35) 60%, transparent); }
+.aurora-soft .aurora-floor { height: 100%; background: linear-gradient(to top right, rgb(9 24 42 / 0.7), rgb(15 35 64 / 0.35) 60%, transparent); }
 
 /* A light bar sweeping down a page: "we're reading your document" */
 @keyframes scan {
@@ -470,9 +467,7 @@ html[data-navigating] { cursor: progress; }
 [data-low-data] .lp-bar { background: rgb(255 255 255 / 0.97); }
 /* The deep blue anchor: the stage the examples stand on, and the closing panel. */
 .lp-stage {
-  background:
-    radial-gradient(90% 120% at 100% 0%, rgb(56 189 248 / 0.28) 0%, transparent 55%),
-    linear-gradient(160deg, #1e47d9 0%, #172f87 55%, #0b1838 100%);
+  background: var(--color-brand-900);
 }
 /* The track of a segmented control. */
 .lp-segment { background: rgb(15 23 42 / 0.06); }

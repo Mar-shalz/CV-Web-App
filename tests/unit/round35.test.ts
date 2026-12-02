@@ -125,6 +125,20 @@ describe("filling an employer's form (founder round 35, D-206)", async () => {
     expect(f("Home address", "textarea")).toBe("unknown");
     expect(f("Upload a passport photograph", "file")).toBe("personal");
   });
+  it("fills education, phone and LinkedIn under the labels forms use (round 52)", () => {
+    expect(f("Name of institution")).toBe("school");
+    expect(f("Education")).toBe("school");
+    expect(f("Highest level of education")).toBe("qualification");
+    expect(f("Course of study")).toBe("qualification");
+    expect(f("Major")).toBe("qualification");
+    expect(f("Class of degree")).toBe("grade");
+    expect(f("CGPA")).toBe("grade");
+    expect(f("Year of graduation")).toBe("graduation_year");
+    expect(f("", "text", { name: "phoneNumber" })).toBe("phone");
+    expect(f("Contact number")).toBe("phone");
+    expect(f("", "text", { name: "linkedinProfile" })).toBe("linkedin");
+    expect(f("Tell us about your education?", "textarea")).toBe("question");
+  });
   it("splits a name, the last word as the surname", () => {
     expect(splitName("Tolu Grace Adebayo")).toEqual({ first: "Tolu Grace", last: "Adebayo" });
     expect(splitName("Tolu")).toEqual({ first: "Tolu", last: "" });

@@ -29,7 +29,7 @@ export function GenerateCv({ jobId }: { jobId: string }) {
 
   if (result?.reason === "paywall") {
     return (
-      <section className="animate-pop rounded-[var(--radius-panel)] border border-brand-100 bg-gradient-to-b from-brand-50 to-white p-8 text-center">
+      <section className="animate-pop rounded-[var(--radius-panel)] border border-brand-100 bg-brand-50 p-8 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-600 text-white shadow-raised">
           <Crown1 size={32} variant="bulk" />
         </span>
@@ -43,7 +43,7 @@ export function GenerateCv({ jobId }: { jobId: string }) {
   }
   if (result?.reason === "cv_cap") {
     return (
-      <section className="animate-pop rounded-[var(--radius-panel)] border border-brand-100 bg-gradient-to-b from-brand-50 to-white p-8 text-center">
+      <section className="animate-pop rounded-[var(--radius-panel)] border border-brand-100 bg-brand-50 p-8 text-center">
         <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-600 text-white shadow-raised">
           <Crown1 size={32} variant="bulk" />
         </span>
