@@ -3,6 +3,7 @@ import { requireReadyViewer } from "@/lib/auth/viewer";
 import { listMatches } from "@/lib/jobfeed/match";
 import { MatchesView } from "@/components/matches/matches-view";
 import Link from "next/link";
+import { JobsSwitch } from "@/components/shell/jobs-switch";
 import { LIMITS } from "@/lib/config";
 import { countryNames, reachOf } from "@/lib/markets";
 import { searchRoles } from "@/lib/jobfeed/match";
@@ -19,13 +20,14 @@ export default async function MatchesPage() {
   const { away } = reachOf(viewer.targetMarkets, viewer.homeCountry);
   return (
     <div className="space-y-3">
+      <JobsSwitch on="matches" />
       <header className="animate-rise">
         <h1 className="font-display text-[1.75rem] font-semibold leading-9 tracking-[-0.03em] text-ink-900 lg:text-[2.125rem] lg:leading-10">Jobs for You</h1>
         <p className="mt-1 text-[0.9375rem] text-ink-600">
           Every day we search employers&apos; own careers pages and remote job boards for jobs like the ones you go for, posted in the last {LIMITS.matches.max_age_days} days. Each shows how well you match it: jobs you match {LIMITS.matches.min_match}% or more come first, and you decide on the rest. Tailor one and it moves to My Applications. We never apply for you.
         </p>
         {/* One line for what we search and where, edited in one place: the profile (founder round 53). */}
-        <p className="mt-1.5 text-[0.8125rem] leading-5 text-ink-500">
+        <p className="mt-3 rounded-[var(--radius-card)] border border-ink-150 bg-white p-4 text-[0.8125rem] leading-5 text-ink-600 shadow-card">
           {roles.roles.length ? <>Searching for {roles.roles.join(", ")}{roles.chosen ? "" : " (from your experience)"}: </> : <>Add a job you&apos;ve done, or name the roles you want. We search </>}
           jobs in {home}, {away.length ? <>office jobs abroad that offer visa sponsorship ({countryNames(away)}), </> : null}and remote jobs open to people in {home}.{" "}
           <Link href="/settings/profile#job-search" className="font-semibold text-brand-700 hover:underline">

@@ -652,3 +652,9 @@ Choices the Build pack did not cover. Newest last. Each one is the simplest opti
 - *Not only for Nigeria.* The region choice reads "Where I live / Abroad / Both" and follows the home country the user picks (the stored id stays "nigeria" so no data moves). Labels, Jobs for You and the CV country fallback use the home country. Nigerian accounts are unchanged. Home country choices are still the 15 in config/markets.json; the NYSC career stage stays as an option. Prices remain in naira through Paystack.
 - *Em dashes banned in generated text too.* lib/ai/run.ts replaces every em dash in a model reply with a comma before it is used. En dashes (date ranges) stay. The brand voice guide allows em dashes; CLAUDE.md and the founder ban them, and the ban wins. Headings keep the founder's Title Case rule (design/voice.md rule 13) over the brand voice guide's sentence case.
 - *Your job search on Profile.* Roles and where you live and apply now sit on the Personal details screen (#job-search). Jobs for You shows one line, what we search and where, with "Edit your job search" linking there.
+
+## Founder round 54 (6 December 2026)
+- *Is this job real? is no longer a floating button.* On phones it is a dark card on Home, under Jobs for You, so it never covers other cards. The sidebar link stays on wider screens.
+- *Jobs for You search line* sits in a white card. Settings shows "Your job search" in the card with Data saver, linking to the Profile section.
+- *Phones: one tab for Jobs for You and My Experience.* The bottom bar shows "Jobs"; both screens carry a switch at the top. The sidebar is unchanged.
+- *Live database checked in the Supabase dashboard (read only).* app_settings has no pricing row, so the app uses charging_default false: everyone has full access. Migration sections 27 to 29 are applied. The project signs tokens with an ECC key, so getClaims checks them without calling the Auth server. Nothing needed changing.

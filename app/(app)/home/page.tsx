@@ -10,7 +10,7 @@ import { TailorHero } from "@/components/home/tailor-hero";
 import { RecentApplications } from "@/components/home/recent-applications";
 import { VaultCard } from "@/components/home/vault-card";
 import { GettingStarted } from "@/components/home/getting-started";
-import { Send2, TickCircle, Clock, Briefcase, ShieldTick, SearchStatus, ArrowRight2 } from "@/components/icons";
+import { Send2, TickCircle, Clock, Briefcase, ShieldTick, SearchStatus, ArrowRight2, ShieldSearch } from "@/components/icons";
 import Link from "next/link";
 import { listMatches } from "@/lib/jobfeed/match";
 
@@ -82,6 +82,22 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <span className="block text-[0.8125rem] leading-5 text-ink-600">We search employers&apos; careers pages every day for jobs like the ones you go for.</span>
         </span>
         <ArrowRight2 size={20} className="shrink-0 text-brand-700 transition-transform group-hover:translate-x-0.5" />
+      </Link>
+
+      {/* Phones: "Is this job real?" sits in the page, not floating over the cards (founder round 54). */}
+      <Link
+        href="/jobs/real"
+        style={{ "--i": 2 } as CSSProperties}
+        className="flex items-center gap-3 rounded-[var(--radius-card)] bg-ink-900 p-4 text-white shadow-card lg:hidden"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-proof-500 text-white">
+          <ShieldSearch size={22} variant="bulk" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.9375rem] font-semibold">Is this job real?</span>
+          <span className="block text-[0.8125rem] leading-5 text-white/70">Check any job ad for warning signs. Free.</span>
+        </span>
+        <ArrowRight2 size={20} className="shrink-0 text-white/70" />
       </Link>
 
       {/* Phones: My Experience sits right under the overview (founder, round 24). */}

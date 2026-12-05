@@ -43,6 +43,8 @@ function isActive(path: string, href: string) {
   if (href === "/applications")
     return path.startsWith("/applications") || (path.startsWith("/jobs") && !checking);
   if (href === "/jobs/new") return path === "/jobs/new";
+  // Phones: one tab covers Jobs for You and My Experience (founder round 54).
+  if (href === "/matches#jobs") return path.startsWith("/matches") || path.startsWith("/experience");
   return path === href || path.startsWith(`${href}/`);
 }
 
@@ -232,7 +234,10 @@ function SideLink({
 }
 
 // Phone order puts the main action in the thumb's centre.
-const MOBILE_ORDER = NAV_ITEMS.filter((i) => !("sidebarOnly" in i)).sort((a, b) => ["home", "applications", "tailor", "experience", "settings"].indexOf(a.icon) - ["home", "applications", "tailor", "experience", "settings"].indexOf(b.icon));
+// Phones: Jobs for You and My Experience share one tab (founder round 54); each screen has a switch at the top.
+const MOBILE_JOBS = { href: "/matches#jobs", label: "Jobs for You", short: "Jobs", icon: "matches" } as const;
+const MOBILE_ORDER_ALL = NAV_ITEMS.filter((i) => !("sidebarOnly" in i)).sort((a, b) => ["home", "applications", "tailor", "experience", "settings"].indexOf(a.icon) - ["home", "applications", "tailor", "experience", "settings"].indexOf(b.icon));
+const MOBILE_ORDER = MOBILE_ORDER_ALL.map((i) => (i.icon === "experience" ? MOBILE_JOBS : i));
 
 /**
  * "Tailor my CV" floating at the bottom right on laptops and tablets (D-160), on every
@@ -261,29 +266,6 @@ export function TailorFab() {
         Tailor my CV
       </Link>
     </div>
-  );
-}
-
-/**
- * Phones: "Is this job real?" floats at the bottom right of Home, above the bottom bar, in
- * dark ink so it never competes with the blue Tailor CV button (founder, round 24, D-180).
- */
-export function CheckJobFab() {
-  const path = usePathname();
-  if (path !== "/home") return null;
-  return (
-    <Link
-      href="/jobs/real"
-      className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-30 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink-900 py-2 pl-3 pr-4 text-sm font-semibold text-white shadow-[0_12px_28px_-10px_rgb(15_23_42/0.6)] ring-2 ring-white transition-transform active:scale-95 lg:hidden"
-    >
-      <span className="grid size-8 place-items-center rounded-full bg-proof-500 text-white">
-        <ShieldSearch size={18} variant="bulk" />
-      </span>
-      <span className="leading-tight">
-        Is this job real?
-        <span className="block text-[0.6875rem] font-medium text-white/70">Check it free</span>
-      </span>
-    </Link>
   );
 }
 
