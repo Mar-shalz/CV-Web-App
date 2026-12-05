@@ -6,7 +6,6 @@ import Link from "next/link";
 import { LIMITS } from "@/lib/config";
 import { countryNames, reachOf } from "@/lib/markets";
 import { searchRoles } from "@/lib/jobfeed/match";
-import { RolesForm } from "@/components/matches/roles-form";
 
 export const metadata: Metadata = { title: "Jobs for You" };
 
@@ -25,13 +24,14 @@ export default async function MatchesPage() {
         <p className="mt-1 text-[0.9375rem] text-ink-600">
           Every day we search employers&apos; own careers pages and remote job boards for jobs like the ones you go for, posted in the last {LIMITS.matches.max_age_days} days. Each shows how well you match it: jobs you match {LIMITS.matches.min_match}% or more come first, and you decide on the rest. Tailor one and it moves to My Applications. We never apply for you.
         </p>
-        <p className="mt-1.5 text-[0.8125rem] text-ink-500">
-          Jobs in {home}, {away.length ? <>office jobs abroad that offer visa sponsorship ({countryNames(away)}), </> : null}and remote jobs open to people in {home}.{" "}
-          <Link href="/onboarding/setup" className="font-semibold text-brand-700 hover:underline">
-            Change where you live or apply
+        {/* One line for what we search and where, edited in one place: the profile (founder round 53). */}
+        <p className="mt-1.5 text-[0.8125rem] leading-5 text-ink-500">
+          {roles.roles.length ? <>Searching for {roles.roles.join(", ")}{roles.chosen ? "" : " (from your experience)"}: </> : <>Add a job you&apos;ve done, or name the roles you want. We search </>}
+          jobs in {home}, {away.length ? <>office jobs abroad that offer visa sponsorship ({countryNames(away)}), </> : null}and remote jobs open to people in {home}.{" "}
+          <Link href="/settings/profile#job-search" className="font-semibold text-brand-700 hover:underline">
+            Edit your job search
           </Link>
         </p>
-        <RolesForm roles={roles.roles} chosen={roles.chosen} max={LIMITS.matches.roles} />
       </header>
       {m.ready ? (
         <MatchesView items={m.items} searchedAt={m.searchedAt} preview={viewer.preview} minMatch={LIMITS.matches.min_match} />

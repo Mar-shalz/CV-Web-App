@@ -21,7 +21,7 @@ const tile =
   "flex cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 text-[0.9375rem] font-medium transition-colors duration-200 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-brand-500";
 
 const REGION_HINT: Record<string, string> = {
-  nigeria: "We format your CVs the way employers there expect.",
+  nigeria: "Jobs in the country you live in. We format your CVs the way employers there expect.",
   abroad: "No need to pick countries. We read the country from each job post and format that CV for it.",
   both: "No need to pick countries. We read the country from each job post and format that CV for it.",
 };

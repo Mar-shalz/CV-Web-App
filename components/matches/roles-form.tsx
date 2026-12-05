@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
 import { saveMatchRoles } from "@/app/(app)/matches/actions";
@@ -9,11 +9,16 @@ import { saveMatchRoles } from "@/app/(app)/matches/actions";
  * What Jobs for You searches for, and a way to change it (founder round 49): people switching
  * careers name the roles they want next. Saving searches again on the reload.
  */
-export function RolesForm({ roles, chosen, max }: { roles: string[]; chosen: boolean; max: number }) {
-  const [open, setOpen] = useState(false);
+export function RolesForm({ roles, chosen, max, inline = false }: { roles: string[]; chosen: boolean; max: number; inline?: boolean }) {
+  // inline: always open, as on the profile screen (founder round 53).
+  const [open, setOpen] = useState(inline);
   const [values, setValues] = useState(() => Array.from({ length: max }, (_, i) => roles[i] ?? ""));
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  // Jobs for You links to /settings/profile#job-search: the app scrolls inside its own panel, so bring the section into view.
+  useEffect(() => {
+    if (inline && window.location.hash === "#job-search") document.getElementById("job-search")?.scrollIntoView({ block: "start" });
+  }, [inline]);
 
   const save = (list: string[]) =>
     start(async () => {
@@ -41,7 +46,7 @@ export function RolesForm({ roles, chosen, max }: { roles: string[]; chosen: boo
 
   return (
     <form
-      className="mt-3 max-w-xl space-y-3 rounded-[var(--radius-card)] border border-ink-150 bg-white p-4 shadow-card"
+      className={inline ? "space-y-3" : "mt-3 max-w-xl space-y-3 rounded-[var(--radius-card)] border border-ink-150 bg-white p-4 shadow-card"}
       onSubmit={(e) => {
         e.preventDefault();
         save(values);
@@ -78,9 +83,11 @@ export function RolesForm({ roles, chosen, max }: { roles: string[]; chosen: boo
             Use my experience instead
           </Button>
         ) : null}
-        <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
-          Cancel
-        </Button>
+        {inline ? null : (
+          <Button type="button" variant="ghost" disabled={pending} onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+        )}
       </div>
     </form>
   );

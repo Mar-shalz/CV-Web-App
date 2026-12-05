@@ -25,7 +25,7 @@ export default async function SetupPage() {
         regions={MARKETS.regions}
         countries={MARKETS.countries}
         abroad={countryNames(MARKETS.abroad_default)}
-        initial={{ stage: viewer.careerStage, region: regionOf(viewer.targetMarkets), home: viewer.homeCountry, lowData: viewer.lowDataMode }}
+        initial={{ stage: viewer.careerStage, region: regionOf(viewer.targetMarkets, viewer.homeCountry), home: viewer.homeCountry, lowData: viewer.lowDataMode }}
         submitLabel={editing ? "Save changes" : "Finish setup"}
       />
     </AuthShell>

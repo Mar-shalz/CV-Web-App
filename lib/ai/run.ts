@@ -48,6 +48,14 @@ function jsonSchemaFor(schema: z.ZodType): Record<string, unknown> {
  * Checks the reply against the task's output schema. Problems name schema paths and
  * rules only, never the rejected values, so they are safe to send back and to count.
  */
+/** Em dashes are banned in everything we show (CLAUDE.md, founder round 53): every model reply is cleaned before use. */
+export function noEmDash(v: unknown): unknown {
+  if (typeof v === "string") return v.replace(/\s*\u2014\s*/g, ", ");
+  if (Array.isArray(v)) return v.map(noEmDash);
+  if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noEmDash(x)]));
+  return v;
+}
+
 function check<O extends z.ZodType>(
   schema: O,
   text: string,
@@ -56,7 +64,7 @@ function check<O extends z.ZodType>(
 ): { ok: true; data: z.output<O> } | { ok: false; problems: string[] } {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = noEmDash(JSON.parse(text));
   } catch {
     return {
       ok: false,

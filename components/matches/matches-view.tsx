@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { MatchView } from "@/lib/jobfeed/match";
 import { acceptMatch, checkOpenNow, dismissMatch, searchMatches } from "@/app/(app)/matches/actions";
 import { toast } from "@/components/ui/toaster";
-import { Button, ButtonLink } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Magicpen, Global, Calendar, Location, SearchStatus, TickCircle, ArrowRight2, CloseCircle, Export, Flash, ShieldTick } from "@/components/icons";
 
 const HOUR = 3_600_000;

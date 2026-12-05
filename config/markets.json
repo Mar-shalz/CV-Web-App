@@ -11,7 +11,7 @@
     { "id": "experienced_3_plus", "label": "More than 3 years of work" }
   ],
   "regions": [
-    { "id": "nigeria", "label": "Nigeria" },
+    { "id": "nigeria", "label": "Where I live" },
     { "id": "abroad", "label": "Abroad" },
     { "id": "both", "label": "Both" }
   ],

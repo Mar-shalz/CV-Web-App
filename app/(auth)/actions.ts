@@ -231,7 +231,7 @@ export async function saveSetup(_prev: FormState, formData: FormData): Promise<F
 
   const { career_stage, region, home_country, low_data_mode } = parsed.data;
   // No country list: the job post decides the country for each CV (D-085).
-  const target_markets = marketsFor(region);
+  const target_markets = marketsFor(region, home_country);
 
   if (isPreviewMode()) redirect("/home");
 

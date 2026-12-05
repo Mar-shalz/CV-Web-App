@@ -1,7 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import { useActionState, useRef, useState, useTransition, type ReactNode } from "react";
 import { saveProfile, setLowData, removeSensitive, setConsent, deleteAccount, type SettingsState } from "@/app/(app)/settings/actions";
 import { Field, TextInput, inputClass } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";

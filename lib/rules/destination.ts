@@ -72,7 +72,7 @@ function tldCountry(host: string | null): string | null {
 
 export function detectDestination(job: ParsedJob, markets: string[]): Destination {
   // "INTL" means "abroad" without a country (lib/markets.ts): the post decides.
-  const abroadOnly = markets.includes("INTL") && !markets.includes("NG");
+  const abroadOnly = markets.length > 0 && markets.every((m) => m === "INTL");
   const targetMarkets = markets.filter((m) => m !== "INTL");
   const votes = new Map<string, { score: number; signals: string[] }>();
   const vote = (country: string | null, strength: number, signal: string) => {

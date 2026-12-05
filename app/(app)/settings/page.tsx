@@ -35,7 +35,7 @@ function Row({ href, icon, title, body, className }: { href?: string; icon: Reac
 export default async function SettingsPage() {
   const viewer = await requireReadyViewer();
   const stage = MARKETS.career_stages.find((s) => s.id === viewer.careerStage)?.label;
-  const markets = marketsLabel(viewer.targetMarkets);
+  const markets = marketsLabel(viewer.targetMarkets, viewer.homeCountry);
   const home = MARKETS.countries.find((c) => c.code === viewer.homeCountry)?.label ?? viewer.homeCountry;
   const access = accessOf(viewer);
 

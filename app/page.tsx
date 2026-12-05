@@ -268,7 +268,7 @@ export default async function LandingPage() {
             <p className="mt-5 text-center text-[0.8125rem] leading-5 text-white/75">Illustrative example. Northbridge Bank is fictional, and no live job check has been run.</p>
           </div>
 
-          <p className="mt-8 text-[0.9375rem] font-medium text-ink-600">Built around the realities of applying in Nigeria.</p>
+          <p className="mt-8 text-[0.9375rem] font-medium text-ink-600">Built in Nigeria, for job seekers everywhere.</p>
         </section>
 
         {/* ----------------------------------------------------- Input strip */}

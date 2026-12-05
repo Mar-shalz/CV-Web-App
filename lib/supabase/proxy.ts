@@ -17,8 +17,10 @@ export async function updateSession(request: NextRequest) {
       },
     },
   });
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims checks the token signature locally (asymmetric keys) and refreshes it when due,
+  // so a page view no longer waits on a second call to the Auth server. The page itself still
+  // reads the user once with getUser (lib/auth/viewer.ts).
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? { id: data.claims.sub } : null;
   return { response, user };
 }
