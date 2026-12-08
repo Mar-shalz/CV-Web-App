@@ -89,8 +89,8 @@ export default async function SettingsPage() {
       <div className="grid items-start gap-3 xl:grid-cols-2">
         <section aria-label="Your job search and plan" className="rounded-[var(--radius-card)] border border-ink-150 bg-white p-2 shadow-card">
           <ul>
-            {/* The job search flow (founder round 54): roles, and where they live and apply, edited on Profile. */}
-            <Row href="/settings/profile#job-search" icon={<Global size={20} />} title="Your job search" body={`Roles you want · ${markets || "Not set"} · You live in ${home}`} />
+            {/* The job search flow (founder round 54): roles, and where they live and apply, on its own screen (round 55). */}
+            <Row href="/settings/job-search" icon={<Global size={20} />} title="Your job search" body={`Roles you want · ${markets || "Not set"} · You live in ${home}`} />
             <li>
               <DataSaverSwitch initial={viewer.lowDataMode} icon={<Mobile size={20} />} />
             </li>

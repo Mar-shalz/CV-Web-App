@@ -30,7 +30,7 @@ export default async function MatchesPage() {
         <p className="mt-3 rounded-[var(--radius-card)] border border-ink-150 bg-white p-4 text-[0.8125rem] leading-5 text-ink-600 shadow-card">
           {roles.roles.length ? <>Searching for {roles.roles.join(", ")}{roles.chosen ? "" : " (from your experience)"}: </> : <>Add a job you&apos;ve done, or name the roles you want. We search </>}
           jobs in {home}, {away.length ? <>office jobs abroad that offer visa sponsorship ({countryNames(away)}), </> : null}and remote jobs open to people in {home}.{" "}
-          <Link href="/settings/profile#job-search" className="font-semibold text-brand-700 hover:underline">
+          <Link href="/settings/job-search" className="font-semibold text-brand-700 hover:underline">
             Edit your job search
           </Link>
         </p>

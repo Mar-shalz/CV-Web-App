@@ -658,3 +658,8 @@ Choices the Build pack did not cover. Newest last. Each one is the simplest opti
 - *Jobs for You search line* sits in a white card. Settings shows "Your job search" in the card with Data saver, linking to the Profile section.
 - *Phones: one tab for Jobs for You and My Experience.* The bottom bar shows "Jobs"; both screens carry a switch at the top. The sidebar is unchanged.
 - *Live database checked in the Supabase dashboard (read only).* app_settings has no pricing row, so the app uses charging_default false: everyone has full access. Migration sections 27 to 29 are applied. The project signs tokens with an ECC key, so getClaims checks them without calling the Auth server. Nothing needed changing.
+
+## Round 55
+- Your job search moved off Profile to its own screen, /settings/job-search. Settings row and the Jobs for You "Edit your job search" link point there. The hash-scroll in RolesForm is gone.
+- Interview details "showing on other jobs": not reproduced. Live data has one shortlist_sessions row per job with its own details; a dynamic-route test showed the screen resets between jobs. Waiting on the founder's screenshot.
+- Empty space under Data saver on wide screens: left as is. It is where "Pass and payments" appears once charging is on.

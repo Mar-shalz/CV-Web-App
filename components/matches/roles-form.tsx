@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { inputClass } from "@/components/ui/field";
 import { saveMatchRoles } from "@/app/(app)/matches/actions";
@@ -10,15 +10,11 @@ import { saveMatchRoles } from "@/app/(app)/matches/actions";
  * careers name the roles they want next. Saving searches again on the reload.
  */
 export function RolesForm({ roles, chosen, max, inline = false }: { roles: string[]; chosen: boolean; max: number; inline?: boolean }) {
-  // inline: always open, as on the profile screen (founder round 53).
+  // inline: always open, as on the job search screen.
   const [open, setOpen] = useState(inline);
   const [values, setValues] = useState(() => Array.from({ length: max }, (_, i) => roles[i] ?? ""));
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
-  // Jobs for You links to /settings/profile#job-search: the app scrolls inside its own panel, so bring the section into view.
-  useEffect(() => {
-    if (inline && window.location.hash === "#job-search") document.getElementById("job-search")?.scrollIntoView({ block: "start" });
-  }, [inline]);
 
   const save = (list: string[]) =>
     start(async () => {
